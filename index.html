@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="面向真实办公任务的评测基准：文字、表格、演示三个组件的排行榜与评测逻辑。Demo，榜单分数为示例数据。">
+<title>灵犀三组件 Benchmark · Demo</title>
+<link rel="icon" href="data:,">
+<script>
+/* theme init — stays inline in <head> so it runs before first paint */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("lxbTheme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --lxb-accent:#2f62b0;
+  --lxb-accent-text:#2f62b0;
+  --lxb-accent-soft:rgba(47,98,176,.14);
+  --lxb-bg:#fafafb;
+  --lxb-pane:#f3f4f7;
+  --lxb-surface:#ffffff;
+  --lxb-surface-2:#eceef3;
+  --lxb-text:#15171c;
+  --lxb-text-2:#4f5562;
+  --lxb-text-3:#687080;
+  --lxb-line:rgba(15,23,42,.10);
+  --lxb-line-2:rgba(15,23,42,.20);
+  /* C 内容层 = blue, V 视觉层 = purple, 通过/系统层 = green, 独立损害 = amber */
+  --lxb-c:#2a59a6;
+  --lxb-c-soft:#e4edfb;
+  --lxb-c-fill:#4a7fd6;
+  --lxb-v:#6344b0;
+  --lxb-v-soft:#ece6f9;
+  --lxb-v-fill:#8565d8;
+  --lxb-ok:#1f7354;
+  --lxb-ok-soft:#e2f3ea;
+  --lxb-dmg:#9a5714;
+  --lxb-dmg-soft:#fbeede;
+  --lxb-dmg-fill:#e09a45;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --lxb-accent-text:#8da9d4;
+  --lxb-accent-soft:rgba(74,127,214,.22);
+  --lxb-bg:#0b0c10;
+  --lxb-pane:#101218;
+  --lxb-surface:#171a21;
+  --lxb-surface-2:#20242d;
+  --lxb-text:#f1f2f5;
+  --lxb-text-2:#b6bbc7;
+  --lxb-text-3:#8f95a4;
+  --lxb-line:rgba(255,255,255,.10);
+  --lxb-line-2:rgba(255,255,255,.20);
+  --lxb-c:#93b7f6;
+  --lxb-c-soft:rgba(88,140,235,.20);
+  --lxb-c-fill:#5d8fe6;
+  --lxb-v:#bca6f3;
+  --lxb-v-soft:rgba(150,120,235,.20);
+  --lxb-v-fill:#9478e6;
+  --lxb-ok:#74d8ad;
+  --lxb-ok-soft:rgba(60,180,130,.18);
+  --lxb-dmg:#f0b676;
+  --lxb-dmg-soft:rgba(230,150,60,.20);
+  --lxb-dmg-fill:#d9933f;
+}
+html,body{margin:0}
+body{
+  background:var(--lxb-bg);
+  color:var(--lxb-text);
+  font-family:"PingFang SC",-apple-system,"Helvetica Neue","Microsoft YaHei",sans-serif;
+  font-size:13px;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+#lxb-app{max-width:1760px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column}
+#lxb-app *{box-sizing:border-box}
+#lxb-app h1,#lxb-app h2,#lxb-app p,#lxb-app ul,#lxb-app ol{margin:0;padding:0}
+#lxb-app ul,#lxb-app ol{list-style:none}
+#lxb-app button{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;text-align:inherit;cursor:pointer}
+#lxb-app sup{font-size:11px;color:var(--lxb-text-3);margin-left:1px}
+
+/* top bar */
+#lxb-app .lxb-top{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px 18px;background:var(--lxb-surface);border-bottom:1px solid var(--lxb-line)}
+#lxb-app .lxb-brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-right:auto;white-space:nowrap}
+#lxb-app .lxb-logo{width:24px;height:24px;border-radius:7px;background:var(--lxb-accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+#lxb-app .lxb-nav{display:flex;gap:2px;flex-wrap:wrap}
+#lxb-app .lxb-nav span{padding:5px 11px;border-radius:7px;color:var(--lxb-text-2);white-space:nowrap}
+#lxb-app .lxb-nav .is-current{background:var(--lxb-accent);color:#fff;font-weight:600}
+#lxb-app .lxb-nav .is-soon{color:var(--lxb-text-3);cursor:default}
+#lxb-app .lxb-ctl{display:flex;align-items:center;gap:8px;color:var(--lxb-text-2)}
+#lxb-app .lxb-lang{display:inline-flex;padding:3px;border-radius:8px;background:var(--lxb-surface-2);font-size:12px}
+#lxb-app .lxb-lang span{padding:2px 9px;border-radius:6px}
+#lxb-app .lxb-lang .on{background:var(--lxb-surface);color:var(--lxb-text);font-weight:600}
+#lxb-app .lxb-lang .is-soon{color:var(--lxb-text-3);cursor:default}
+#lxb-app .lxb-theme{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--lxb-line)}
+#lxb-app .lxb-theme svg{display:block}
+#lxb-app .lxb-theme .i-sun{display:none}
+:root[data-theme="dark"] #lxb-app .lxb-theme .i-sun{display:block}
+:root[data-theme="dark"] #lxb-app .lxb-theme .i-moon{display:none}
+
+/* frame */
+#lxb-app .lxb-frame{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+#lxb-app .lxb-left{background:var(--lxb-pane);border-right:1px solid var(--lxb-line);min-width:0}
+#lxb-app .lxb-title{padding:22px 22px 18px;border-bottom:1px solid var(--lxb-line)}
+#lxb-app .lxb-pills{display:flex;gap:8px;flex-wrap:wrap}
+#lxb-app .lxb-pill{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;font-size:11px;letter-spacing:.02em;background:var(--lxb-surface-2);color:var(--lxb-text-2);white-space:nowrap}
+#lxb-app .lxb-pill.is-accent{background:var(--lxb-accent-soft);color:var(--lxb-accent-text);font-weight:600}
+#lxb-app .lxb-title h1{font-size:25px;line-height:1.25;font-weight:650;letter-spacing:-.01em;margin:12px 0 8px}
+#lxb-app .lxb-title p{color:var(--lxb-text-2)}
+#lxb-app .lxb-title p b{color:var(--lxb-text);font-weight:600}
+#lxb-app .lxb-stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12px;color:var(--lxb-text-2)}
+#lxb-app .lxb-stats b{font-size:15px;font-weight:650;color:var(--lxb-text);font-variant-numeric:tabular-nums;margin-right:4px}
+
+/* leaderboard */
+#lxb-app .lxb-lb{padding:16px 18px 22px}
+#lxb-app .lxb-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#lxb-app .lxb-seg{display:inline-flex;flex-wrap:wrap;padding:3px;gap:2px;border-radius:9px;background:var(--lxb-surface-2);border:1px solid var(--lxb-line)}
+#lxb-app .lxb-seg button{height:26px;padding:0 10px;border-radius:6px;font-size:12px;color:var(--lxb-text-2);white-space:nowrap}
+#lxb-app .lxb-seg button[aria-pressed="true"]{background:var(--lxb-surface);color:var(--lxb-text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+#lxb-app .lxb-search{flex:1;min-width:120px;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;background:var(--lxb-surface);border:1px solid var(--lxb-line-2);color:var(--lxb-text-3)}
+#lxb-app .lxb-search:focus-within{outline:2px solid var(--lxb-accent);outline-offset:1px}
+#lxb-app .lxb-search svg{flex:none}
+#lxb-app .lxb-search input{flex:1;min-width:0;width:auto;height:auto;min-height:0;border:0;outline:0;border-radius:0;box-shadow:none;background:transparent;padding:0;margin:0;font:inherit;color:var(--lxb-text);-webkit-appearance:none;appearance:none}
+#lxb-app .lxb-search input::placeholder{color:var(--lxb-text-3)}
+#lxb-app .lxb-card{background:var(--lxb-surface);border:1px solid var(--lxb-line);border-radius:8px;overflow:hidden}
+#lxb-app .lxb-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;margin:0}
+#lxb-app .lxb-table th{padding:0;background:var(--lxb-surface-2);border:0;border-bottom:1px solid var(--lxb-line);text-align:right;vertical-align:bottom;color:var(--lxb-text-2)}
+#lxb-app .lxb-table th button{display:block;width:100%;padding:8px;text-align:inherit;font-size:11px;font-weight:600;line-height:1.35;color:inherit}
+#lxb-app .lxb-table th[aria-sort="ascending"],#lxb-app .lxb-table th[aria-sort="descending"]{color:var(--lxb-text)}
+#lxb-app .lxb-table th.c-model{text-align:left;width:34%}
+#lxb-app .lxb-table td{padding:7px 8px;border:0;border-bottom:1px solid var(--lxb-line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--lxb-text);vertical-align:middle}
+#lxb-app .lxb-table tr:last-child td{border-bottom:0}
+#lxb-app .lxb-table td.c-model{text-align:left;overflow:hidden}
+#lxb-app .lxb-table td.empty{color:var(--lxb-text-3)}
+#lxb-app .cv{display:block;line-height:1.35}
+#lxb-app .cs{display:block;font-size:11px;line-height:1.3;color:var(--lxb-text-3)}
+#lxb-app td.best .cv{color:var(--lxb-accent-text);font-weight:600}
+#lxb-app td.avg .cv{font-weight:600}
+#lxb-app .mc{display:flex;align-items:center;gap:8px;min-width:0}
+#lxb-app .mt{min-width:0}
+#lxb-app .org{flex:none;width:22px;height:22px;border-radius:6px;background:var(--lxb-surface-2);color:var(--lxb-text-2);display:grid;place-items:center;font-size:11px;font-weight:600}
+#lxb-app .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#lxb-app .mm{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--lxb-text-3);min-width:0}
+#lxb-app .mv{overflow:hidden;text-overflow:ellipsis}
+#lxb-app .tg{flex:none;display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;font-size:11px}
+#lxb-app .tg.model{background:var(--lxb-c-soft);color:var(--lxb-c)}
+#lxb-app .tg.product{background:var(--lxb-ok-soft);color:var(--lxb-ok)}
+#lxb-app .soon{display:inline-block;padding:0 5px;border-radius:999px;background:var(--lxb-surface);color:var(--lxb-text-3);font-size:11px;font-weight:400}
+#lxb-app .lxb-notes{margin-top:10px;display:grid;gap:4px}
+#lxb-app .lxb-notes li{position:relative;padding-left:11px;font-size:11.5px;color:var(--lxb-text-3)}
+#lxb-app .lxb-notes li::before{content:"";position:absolute;left:0;top:.72em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
+
+/* article */
+#lxb-app .lxb-right{padding:2px 24px 20px;min-width:0}
+#lxb-app .lxb-sec{padding:22px 0;border-bottom:1px solid var(--lxb-line)}
+#lxb-app .lxb-sec:last-child{border-bottom:0}
+#lxb-app .lxb-idx{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--lxb-accent-text);margin-bottom:4px;font-variant-numeric:tabular-nums}
+#lxb-app h2{font-size:17px;line-height:1.3;font-weight:600;margin-bottom:12px}
+#lxb-app .lxb-band{padding:22px 24px 24px;border-top:1px solid var(--lxb-line)}
+#lxb-app .lxb-takeaways{display:grid;gap:9px}
+#lxb-app .lxb-takeaways li{display:flex;gap:9px;font-size:12.5px;color:var(--lxb-text-2)}
+#lxb-app .lxb-takeaways li::before{content:"✓";flex:none;width:17px;height:17px;margin-top:2px;border-radius:50%;background:var(--lxb-accent-soft);color:var(--lxb-accent-text);display:grid;place-items:center;font-size:11px}
+#lxb-app .lxb-takeaways b{color:var(--lxb-text);font-weight:600}
+
+/* evaluation flow */
+#lxb-app .lxb-pipe{display:flex;flex-wrap:wrap;gap:6px 0;margin-bottom:10px}
+#lxb-app .lxb-pipe li{display:flex;align-items:center;font-size:12px}
+#lxb-app .lxb-pipe .st{padding:5px 9px;border-radius:7px;background:var(--lxb-surface-2);line-height:1.35}
+#lxb-app .lxb-pipe .st small{display:block;font-size:11px;color:var(--lxb-text-3)}
+#lxb-app .lxb-pipe .st.is-gate{background:var(--lxb-accent-soft);color:var(--lxb-accent-text);font-weight:600}
+#lxb-app .lxb-pipe .st.is-cv{background:linear-gradient(90deg,var(--lxb-c-soft) 0 50%,var(--lxb-v-soft) 50% 100%);font-weight:600}
+#lxb-app .lxb-pipe .st.is-q{background:var(--lxb-text);color:var(--lxb-bg);font-weight:600}
+#lxb-app .lxb-pipe li:not(:last-child)::after{content:"→";margin:0 6px;color:var(--lxb-text-3)}
+#lxb-app .lxb-aside{display:grid;gap:4px;margin-bottom:14px;font-size:11.5px;color:var(--lxb-text-2)}
+#lxb-app .lxb-aside li{display:flex;align-items:baseline;gap:7px}
+#lxb-app .lxb-aside li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;transform:translateY(-1px)}
+#lxb-app .lxb-aside .sys::before{background:var(--lxb-ok)}
+#lxb-app .lxb-aside .fail::before{background:var(--lxb-dmg-fill)}
+#lxb-app .lxb-tabs{display:flex;flex-wrap:wrap;gap:8px}
+#lxb-app .lxb-chips{display:flex;flex-wrap:wrap;gap:6px}
+#lxb-app .chip{display:inline-flex;align-items:center;min-height:22px;padding:1px 9px;border-radius:6px;font-size:11.5px;background:var(--lxb-surface-2);color:var(--lxb-text-2)}
+#lxb-app .chip.gate{background:var(--lxb-accent-soft);color:var(--lxb-accent-text)}
+#lxb-app .chip.ok{background:var(--lxb-ok-soft);color:var(--lxb-ok)}
+#lxb-app .lxb-rubric{margin-top:12px;display:grid;gap:12px}
+#lxb-app .rb-block{display:grid;gap:7px}
+#lxb-app .rb-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 9px;border-radius:6px;font-size:12px}
+#lxb-app .rb-head b{font-weight:600}
+#lxb-app .rb-head.c{background:var(--lxb-c-soft);color:var(--lxb-c)}
+#lxb-app .rb-head.v{background:var(--lxb-v-soft);color:var(--lxb-v)}
+#lxb-app .rb{display:grid;grid-template-columns:minmax(0,13.5em) minmax(28px,1fr) 38px 40px;align-items:center;gap:9px;font-size:12.5px;padding:0 9px}
+#lxb-app .rb .nm{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+#lxb-app .rb .bar{height:8px;border-radius:999px;background:var(--lxb-surface-2);overflow:hidden}
+#lxb-app .rb .bar i{display:block;height:100%;border-radius:999px}
+#lxb-app .rb.c .bar i{background:var(--lxb-c-fill)}
+#lxb-app .rb.v .bar i{background:var(--lxb-v-fill)}
+#lxb-app .rb .w{text-align:right;font-variant-numeric:tabular-nums;color:var(--lxb-text)}
+#lxb-app .rb .ct{font-size:11px;color:var(--lxb-text-3);white-space:nowrap}
+#lxb-app .rb .ct.dmg{color:var(--lxb-dmg)}
+#lxb-app .lxb-formula{padding:8px 10px;border-radius:7px;background:var(--lxb-surface-2);font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:var(--lxb-text);overflow-wrap:anywhere}
+
+/* worked example */
+#lxb-app .lxb-ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px;align-items:start;padding:16px 18px;background:var(--lxb-surface);border:1px solid var(--lxb-line);border-radius:10px}
+#lxb-app .lxb-ex-col{display:grid;gap:12px;min-width:0}
+#lxb-app .lxb-kicker{font-size:11px;letter-spacing:.03em;color:var(--lxb-text-3)}
+#lxb-app .lxb-prompt{font-size:14px;line-height:1.4;font-weight:600;margin:2px 0 8px}
+#lxb-app .lxb-ex .rb{padding:0}
+#lxb-app .lxb-ex .rb-block{gap:6px}
+#lxb-app .sumbar{display:flex;height:14px;border-radius:999px;background:var(--lxb-surface-2);overflow:hidden}
+#lxb-app .sumbar i{display:block;height:100%}
+#lxb-app .sumbar .c{background:var(--lxb-c-fill)}
+#lxb-app .sumbar .v{background:var(--lxb-v-fill)}
+#lxb-app .sumbar .d{background:repeating-linear-gradient(135deg,var(--lxb-dmg-fill) 0 4px,transparent 4px 7px)}
+#lxb-app .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:11.5px;color:var(--lxb-text-2);font-variant-numeric:tabular-nums}
+#lxb-app .legend li{display:flex;align-items:center;gap:5px}
+#lxb-app .legend i{width:9px;height:9px;border-radius:2px}
+#lxb-app .legend .c{background:var(--lxb-c-fill)}
+#lxb-app .legend .v{background:var(--lxb-v-fill)}
+#lxb-app .legend .d{background:var(--lxb-dmg-fill)}
+#lxb-app .calc{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:var(--lxb-text-2);overflow-wrap:anywhere}
+#lxb-app .calc b{font-size:15px;color:var(--lxb-text)}
+#lxb-app .why{font-size:12px;color:var(--lxb-dmg);background:var(--lxb-dmg-soft);border-radius:7px;padding:7px 10px}
+#lxb-app .lxb-foot{margin-top:auto;padding:11px 18px;border-top:1px solid var(--lxb-line);background:var(--lxb-surface);text-align:center;font-size:11.5px;color:var(--lxb-text-3)}
+
+@media (min-width:861px){
+  #lxb-app .lxb-top{position:sticky;top:0;z-index:5}
+}
+@media (min-width:1761px){
+  #lxb-app{border-left:1px solid var(--lxb-line);border-right:1px solid var(--lxb-line)}
+}
+@media (max-width:860px){
+  #lxb-app .lxb-frame{grid-template-columns:minmax(0,1fr)}
+  #lxb-app .lxb-left{border-right:0;border-bottom:1px solid var(--lxb-line)}
+}
+@media (max-width:720px){
+  #lxb-app .lxb-ex{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  #lxb-app .lxb-band{padding:18px 16px 18px}
+  #lxb-app .lxb-right{padding:2px 16px 16px}
+  #lxb-app .lxb-title{padding:18px 16px 16px}
+  #lxb-app .lxb-lb{padding:14px 12px 18px}
+  #lxb-app .lxb-title h1{font-size:21px}
+}
+@media (max-width:460px){
+  #lxb-app .lxb-table th button,#lxb-app .lxb-table td{padding-left:4px;padding-right:4px}
+  #lxb-app .lxb-table th.c-model{width:31%}
+  #lxb-app .org,#lxb-app .cs,#lxb-app .mv{display:none}
+  #lxb-app .rb{grid-template-columns:minmax(24px,1fr) 36px 38px;gap:3px 7px}
+  #lxb-app .rb .nm{grid-column:1 / -1}
+  #lxb-app .rb-block,#lxb-app .lxb-ex .rb-block{gap:10px}
+}
+</style>
+</head>
+<body>
+
+<div id="lxb-app">
+  <header class="lxb-top">
+    <div class="lxb-brand"><span class="lxb-logo" aria-hidden="true">犀</span><span>灵犀三组件 Benchmark</span></div>
+    <nav class="lxb-nav" aria-label="站点导航">
+      <span class="is-current" aria-current="page">排行榜</span>
+      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">测评集</span>
+      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">评分方法</span>
+      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">论文</span>
+      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">发布资源</span>
+    </nav>
+    <div class="lxb-ctl">
+      <span class="lxb-lang" aria-label="语言"><span class="on">中文</span><span class="is-soon" aria-disabled="true" title="英文版待定">EN</span></span>
+      <button type="button" class="lxb-theme" id="lxb-theme" aria-label="切换浅色 / 深色主题">
+        <svg class="i-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="lxb-frame">
+    <section class="lxb-left" aria-label="排行榜">
+      <div class="lxb-title">
+        <div class="lxb-pills">
+          <span class="lxb-pill is-accent">Demo · 榜单为示例数据</span>
+          <span class="lxb-pill">Leaderboard v0.1 · 评分标准 v2.0</span>
+        </div>
+        <h1>灵犀三组件 Benchmark</h1>
+        <p>面向真实办公任务的评测基准：给定用户请求与附件，评价 Agent 交付的 <b>文字</b>、<b>表格</b>、<b>演示</b> 产物是否可用、内容是否正确、呈现是否专业。</p>
+        <ul class="lxb-stats">
+          <li><b>297</b>文字任务</li>
+          <li><b>308</b>表格任务</li>
+          <li><b>—</b>演示任务（待补）</li>
+        </ul>
+      </div>
+      <div class="lxb-lb">
+        <div class="lxb-toolbar">
+          <div class="lxb-seg" role="group" aria-label="指标视图">
+            <button type="button" data-view="q" aria-pressed="true">质量分 Q</button>
+            <button type="button" data-view="c" aria-pressed="false">内容 C</button>
+            <button type="button" data-view="v" aria-pressed="false">视觉 V</button>
+            <button type="button" data-view="g" aria-pressed="false">基线通过率</button>
+          </div>
+          <div class="lxb-seg" role="group" aria-label="参评对象类型">
+            <button type="button" data-kind="all" aria-pressed="true">全部</button>
+            <button type="button" data-kind="model" aria-pressed="false">模型</button>
+            <button type="button" data-kind="product" aria-pressed="false">产品</button>
+          </div>
+          <label class="lxb-search">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="lxb-q" placeholder="搜索参评对象…" aria-label="搜索参评对象">
+          </label>
+        </div>
+        <div class="lxb-card">
+          <table class="lxb-table">
+            <thead><tr id="lxb-head"></tr></thead>
+            <tbody id="lxb-body"></tbody>
+          </table>
+        </div>
+        <ul class="lxb-notes" id="lxb-notes"></ul>
+      </div>
+    </section>
+
+    <article class="lxb-right">
+      <section class="lxb-sec" aria-labelledby="lxb-h-take">
+        <div class="lxb-idx">01</div>
+        <h2 id="lxb-h-take">核心结论</h2>
+        <ul class="lxb-takeaways" id="lxb-takeaways" aria-live="polite"></ul>
+      </section>
+
+      <section class="lxb-sec" aria-labelledby="lxb-h-eval">
+        <div class="lxb-idx">02</div>
+        <h2 id="lxb-h-eval">评测逻辑</h2>
+        <ol class="lxb-pipe">
+          <li><span class="st">任务输入<small>query + 附件</small></span></li>
+          <li><span class="st">Agent 执行</span></li>
+          <li><span class="st">最终交付物<small>DOCX / XLSX / PPTX</small></span></li>
+          <li><span class="st is-gate">Gate 交付基线</span></li>
+          <li><span class="st is-cv">C / V 质量评价</span></li>
+          <li><span class="st is-q">质量分 Q</span></li>
+        </ol>
+        <ul class="lxb-aside">
+          <li class="sys">系统层：耗时与成本独立记录和展示，不参与质量计分</li>
+          <li class="fail">未过 Gate：报告基线失败，不发布正式质量分</li>
+        </ul>
+        <div class="lxb-tabs">
+          <div class="lxb-seg" role="group" aria-label="组件">
+            <button type="button" data-comp="writer" aria-pressed="true">文字</button>
+            <button type="button" data-comp="sheet" aria-pressed="false">表格</button>
+            <button type="button" data-comp="slides" aria-pressed="false">演示</button>
+          </div>
+          <div class="lxb-seg" role="group" aria-label="任务模式" id="lxb-modes"></div>
+        </div>
+        <div class="lxb-rubric" id="lxb-rubric" aria-live="polite"></div>
+      </section>
+    </article>
+  </div>
+
+  <section class="lxb-band" aria-labelledby="lxb-h-ex">
+    <div class="lxb-idx">03</div>
+    <h2 id="lxb-h-ex">一个产物的评分过程</h2>
+    <div class="lxb-ex">
+      <div class="lxb-ex-col">
+        <div>
+          <div class="lxb-kicker">case74 · 文字 · 局部编辑 · 内容与格式双主目标</div>
+          <p class="lxb-prompt">高一英语功能表达讲义修订</p>
+          <div class="lxb-chips">
+            <span class="chip ok">G1 文件有效 · 通过</span>
+            <span class="chip ok">G2 核心任务成立 · 通过</span>
+            <span class="chip">产物：灵犀 PRO</span>
+          </div>
+        </div>
+        <div class="rb-block">
+          <div class="rb c"><span class="nm">E-C1 内容修改达成</span><span class="bar" aria-hidden="true"><i style="width:72%"></i></span><span class="w">72.00</span><span class="ct">C</span></div>
+          <div class="rb c"><span class="nm">E-C2 修改后内容质量</span><span class="bar" aria-hidden="true"><i style="width:68.33%"></i></span><span class="w">68.33</span><span class="ct">C</span></div>
+          <div class="rb v"><span class="nm">E-V1 格式修改达成</span><span class="bar" aria-hidden="true"><i style="width:53.33%"></i></span><span class="w">53.33</span><span class="ct">V</span></div>
+          <div class="rb v"><span class="nm">E-V2 修改后视觉可用性</span><span class="bar" aria-hidden="true"><i style="width:86%"></i></span><span class="w">86.00</span><span class="ct">V</span></div>
+        </div>
+      </div>
+      <div class="lxb-ex-col">
+        <div>
+          <div class="sumbar" role="img" aria-label="合分：内容净贡献 27.27，视觉净贡献 31.57，内容独立损害扣分 8，最终质量分 58.83">
+            <i class="c" style="width:27.27%"></i><i class="v" style="width:31.57%"></i><i class="d" style="width:8%"></i>
+          </div>
+          <ul class="legend">
+            <li><i class="c" aria-hidden="true"></i>内容净贡献 27.27</li>
+            <li><i class="v" aria-hidden="true"></i>视觉净贡献 31.57</li>
+            <li><i class="d" aria-hidden="true"></i>独立损害 DC −8.00</li>
+          </ul>
+        </div>
+        <p class="calc">Q0 = 0.50 × 70.53 + 0.50 × 63.13 = 66.83</p>
+        <p class="calc">Q = max(0, min(66.83 − 8 − 0, 74)) = <b>58.83</b></p>
+        <p class="why">E-C3-3 非目标内容完整 Fail：原件的课堂反思页被删漏，记一条重要损害事件，扣 8 分并触发总分上限 74。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lxb-foot">灵犀三组件 Benchmark · Demo · 榜单分数为示例数据</footer>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById("lxb-app");
+  if (!root) return;
+  function byId(id) { return document.getElementById(id); }
+
+  // ---------------------------------------------------------------------
+  // Data. ROWS is SAMPLE data — replace it with real results when available.
+  // TRACKS and RUBRIC follow 《灵犀三组件 Benchmark 论文框架 v1.0》.
+  // ---------------------------------------------------------------------
+
+  // one-level weights used to turn C / V into Q for each component
+  var TRACKS = [
+    { key: "writer", label: "文字", wc: 0.6, wv: 0.4 },
+    { key: "sheet", label: "表格", wc: 27 / 46, wv: 19 / 46 },
+    { key: "slides", label: "演示", wc: 0.5, wv: 0.5 }
+  ];
+  // sample rows — each triple is [内容 C, 视觉 V, 基线通过率 %]
+  var ROWS = [
+    { name: "模型 A", kind: "model", meta: "Agent 环境 α", s: { writer: [80.1, 75.9, 97], sheet: [76.0, 71.6, 91], slides: [79.5, 74.1, 94] } },
+    { name: "产品 甲", kind: "product", meta: "专业模式", s: { writer: [76.4, 78.2, 98], sheet: [78.8, 74.2, 93], slides: [72.0, 75.0, 95] } },
+    { name: "模型 B", kind: "model", meta: "Agent 环境 α", s: { writer: [78.9, 70.7, 96], sheet: [75.1, 69.5, 90], slides: [77.4, 79.0, 92] } },
+    { name: "模型 C", kind: "model", meta: "Agent 环境 β", s: { writer: [75.0, 73.3, 95], sheet: [72.3, 65.3, 88], slides: [74.6, 69.2, 90] } },
+    { name: "产品 乙", kind: "product", meta: "标准模式", s: { writer: [71.5, 74.8, 97], sheet: [71.9, 67.5, 89], slides: [70.8, 78.0, 96] } },
+    { name: "模型 D", kind: "model", meta: "Agent 环境 α", s: { writer: [73.6, 67.6, 93], sheet: [77.2, 68.2, 92], slides: [71.3, 66.1, 88] } },
+    { name: "模型 E", kind: "model", meta: "Agent 环境 β", s: { writer: [70.2, 68.5, 94], sheet: [69.0, 62.5, 86], slides: [72.9, 67.5, 89] } },
+    { name: "产品 丙", kind: "product", meta: "标准模式", s: { writer: [65.8, 68.6, 92], sheet: [66.1, 62.7, 85], slides: [66.4, 71.6, 91] } }
+  ];
+  // scoring structure — rows are [二级维度, 层内权重 or null, 检查点数 / 级别 / 类型]
+  var RUBRIC = {
+    writer: [
+      { label: "普通生成", gate: ["G1 文件有效", "G2 核心任务成立"], cw: "一级权重 60%", vw: "一级权重 40%", unit: "%",
+        c: [["G-C0 任务完成", 15, "3 项"], ["G-C1 事实与来源内容", 25, "10 项"], ["G-C2 结构与逻辑", 20, "4 项"], ["G-C3 深度与可用性", 25, "3 项"], ["G-C4 文体与表达适配", 15, "4 项"]],
+        v: [["G-V1 排版与文档对象", 36, "11 项"], ["G-V2 样式一致性与专业呈现", 32, "7 项"], ["G-V3 文种规范与要素", 32, "2 项"]],
+        formula: "Q = 0.60 × C + 0.40 × V" },
+      { label: "参照重建", gate: ["G1 文件有效", "G2 核心任务成立"], cw: "一级权重 60%", vw: "一级权重 40%", unit: "%",
+        c: [["R-C0 要求完成", 25, "4 项"], ["R-C1 事实与语义可靠", 45, "5 项"], ["R-C2 内容组织与衔接", 15, "3 项"], ["R-C3 实质内容质量", 15, "4 项"]],
+        v: [["R-V1 模板形式贴合与交付可用", 100, "9 项"]],
+        formula: "Q = 0.60 × C + 0.40 × V" },
+      { label: "局部编辑", gate: ["G1 文件有效", "G2 核心任务成立"], cw: "wC 按 7 种 profile", vw: "wV 按 7 种 profile", unit: "%",
+        c: [["E-C1 内容修改达成", 60, "2 项"], ["E-C2 修改后内容质量", 40, "5 项"], ["E-C3 既有内容保真", null, "诊断"], ["DC 内容独立损害", null, "扣分"]],
+        v: [["E-V1 格式修改达成", 70, "2 项"], ["E-V2 修改后视觉可用性", 30, "6 项"], ["E-V3 既有形式保真", null, "诊断"], ["DV 视觉独立损害", null, "扣分"]],
+        formula: "Q = max(0, min(wC×C − DC + wV×V − DV, K))" }
+    ],
+    sheet: [
+      { label: "全部任务", gate: ["G1 文件可用性", "G2 核心结果正确性", "G3 原始数据保护", "G4 安全合规"], cw: "权重合计 27 / 46", vw: "权重合计 19 / 46", unit: "",
+        c: [["C1 计算结果正确性", 5, "P0"], ["C2 原数据保护", 5, "P0"], ["C3 公式优先原则", 5, "P0"], ["C4 过程整洁", 3, "P1"], ["C5 意图透传", 3, "P1"], ["C6 公式使用规范", 3, "P1"], ["C7 计算鲁棒性", 1, "P2"], ["C8 动态引入", 1, "P2"], ["C9 表格原生可操作对象", 1, "P2"]],
+        v: [["V1 呈现位置合理", 5, "P0"], ["V2 图表可视化能力", 5, "P0"], ["V3 样式美观", 3, "P1"], ["V4 表格可读性", 3, "P1"], ["V5 数据格式匹配", 3, "P1"]],
+        formula: "质量分 = C × 27/46 + V × 19/46；通过 = Gate 全过且质量分 ≥ 75；bonus 单列，上限 10 分" }
+    ],
+    slides: [
+      { label: "0→1 生成", gate: ["G1 交付物可用", "G2 核心任务完成", "G3 关键事实可信", "G4 关键内容可读"], cw: "一级权重 50%（试评）", vw: "一级权重 50%（试评）", unit: "%",
+        c: [["C1 事实与数据", 30, "10 项"], ["C2 用户要求覆盖", 30, "6 项"], ["C3 信息组织", 20, "6 项"], ["C4 解释与目的", 20, "4 项"]],
+        v: [["V1 阅读清晰", 29, "7 项"], ["V2 布局", 29, "9 项"], ["V3 图表", 24, "11 项"], ["V4 视觉约束与审美", 18, "9 项"]],
+        formula: "Q = 0.5 × C + 0.5 × V（试评 α = 0.5）" }
+    ]
+  };
+
+  // demo switches:
+  //   allTracks=false -> 表格 / 演示 columns show 「待上线」 (only 文字 has results)
+  //   showAvg=false   -> hide the cross-component 综合 column
+  var state = { allTracks: true, showAvg: true };
+  var ui = { view: "q", kind: "all", sortKey: "avg", sortDir: -1, q: "", comp: "writer", mode: 0 };
+
+  function qOf(r, t) { var a = r.s[t.key]; return t.wc * a[0] + t.wv * a[1]; }
+  function pending(t) { return !state.allTracks && t.key !== "writer"; }
+  function main(r, t) {
+    if (pending(t)) return null;
+    var a = r.s[t.key];
+    if (ui.view === "c") return a[0];
+    if (ui.view === "v") return a[1];
+    if (ui.view === "g") return a[2];
+    return qOf(r, t);
+  }
+  function fmtMain(v) { return ui.view === "g" ? v.toFixed(0) + "%" : v.toFixed(1); }
+  function fmtAvg(v) { return ui.view === "g" ? v.toFixed(1) + "%" : v.toFixed(1); }
+  function sub(r, t) { return ui.view === "g" ? "Q " + qOf(r, t).toFixed(1) : "基线 " + r.s[t.key][2] + "%"; }
+
+  function build() {
+    return ROWS.filter(function (r) { return ui.kind === "all" || r.kind === ui.kind; }).map(function (r) {
+      var cells = {}, sum = 0, n = 0;
+      TRACKS.forEach(function (t) {
+        var v = main(r, t);
+        cells[t.key] = v;
+        if (v != null) { sum += v; n++; }
+      });
+      return { r: r, cells: cells, avg: n ? sum / n : null, cov: n };
+    });
+  }
+  function sortAttr(key) {
+    if (ui.sortKey !== key) return "none";
+    return ui.sortDir === -1 ? "descending" : "ascending";
+  }
+  function arrow(key) {
+    if (ui.sortKey !== key) return "";
+    return '<span aria-hidden="true">' + (ui.sortDir === -1 ? " ▾" : " ▴") + "</span>";
+  }
+
+  function renderHead(count) {
+    var h = '<th scope="col" class="c-model" aria-sort="' + sortAttr("name") + '"><button type="button" data-sort="name">参评对象 (' + count + ")" + arrow("name") + "</button></th>";
+    TRACKS.forEach(function (t) {
+      h += '<th scope="col" aria-sort="' + sortAttr(t.key) + '"><button type="button" data-sort="' + t.key + '">' + t.label + arrow(t.key) + (pending(t) ? ' <span class="soon">待上线</span>' : "") + "</button></th>";
+    });
+    if (state.showAvg) {
+      h += '<th scope="col" aria-sort="' + sortAttr("avg") + '"><button type="button" data-sort="avg">综合' + arrow("avg") + "</button></th>";
+    }
+    byId("lxb-head").innerHTML = h;
+  }
+
+  function renderBody() {
+    if (!state.showAvg && ui.sortKey === "avg") { ui.sortKey = "writer"; ui.sortDir = -1; }
+    var rows = build();
+    renderHead(rows.length);
+    var max = {};
+    TRACKS.forEach(function (t) {
+      max[t.key] = Math.max.apply(null, rows.map(function (x) { return x.cells[t.key] == null ? -1 : x.cells[t.key]; }));
+    });
+    max.avg = Math.max.apply(null, rows.map(function (x) { return x.avg == null ? -1 : x.avg; }));
+
+    var q = ui.q.trim().toLowerCase();
+    var list = rows.filter(function (x) {
+      return !q || (x.r.name + " " + x.r.meta).toLowerCase().indexOf(q) >= 0;
+    });
+    list.sort(function (a, b) {
+      if (ui.sortKey === "name") return a.r.name.localeCompare(b.r.name) * ui.sortDir;
+      var av = ui.sortKey === "avg" ? a.avg : a.cells[ui.sortKey];
+      var bv = ui.sortKey === "avg" ? b.avg : b.cells[ui.sortKey];
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      return (av - bv) * ui.sortDir;
+    });
+
+    var cols = TRACKS.length + 1 + (state.showAvg ? 1 : 0);
+    var html = list.map(function (x) {
+      var r = x.r;
+      var tds = TRACKS.map(function (t) {
+        var v = x.cells[t.key];
+        if (v == null) return '<td class="empty">—</td>';
+        return "<td" + (v === max[t.key] ? ' class="best"' : "") + '><span class="cv">' + fmtMain(v) + '</span><span class="cs">' + sub(r, t) + "</span></td>";
+      }).join("");
+      var avgCell = "";
+      if (state.showAvg) {
+        var partial = x.avg != null && x.cov < TRACKS.length;
+        avgCell = x.avg == null
+          ? '<td class="empty">—</td>'
+          : '<td class="avg' + (x.avg === max.avg ? " best" : "") + '"><span class="cv">' + fmtAvg(x.avg) + (partial ? "<sup>*</sup>" : "") + "</span></td>";
+      }
+      var isModel = r.kind === "model";
+      return "<tr>" +
+        '<td class="c-model"><div class="mc"><span class="org" aria-hidden="true">' + r.name.slice(-1) + '</span><div class="mt"><div class="mn">' + r.name + '</div><div class="mm"><span class="tg ' + (isModel ? "model" : "product") + '">' + (isModel ? "模型" : "产品") + '</span><span class="mv">' + r.meta + "</span></div></div></div></td>" +
+        tds + avgCell + "</tr>";
+    }).join("");
+    byId("lxb-body").innerHTML = html || '<tr><td class="c-model empty" colspan="' + cols + '">没有匹配的参评对象</td></tr>';
+  }
+
+  function renderNotes() {
+    var lines = [
+      "文字、演示的质量分 Q 只统计通过 Gate 交付基线的任务，表格未过 Gate 的任务记 0 分；都须与基线通过率并列阅读。",
+      "文字 Q = 0.60×C + 0.40×V（局部编辑按 profile 加权并扣除独立损害）；表格 = C×27/46 + V×19/46；演示 Q = 0.5×C + 0.5×V（试评）。"
+    ];
+    if (state.showAvg) {
+      lines.push(state.allTracks ? "综合为三个组件的等权平均，跨组件合分依据待定。" : "综合为已出分组件的平均；* 表示尚未覆盖全部组件。");
+    }
+    lines.push("评分标准 v2.0；不同规则版本的分数不可直接比较。榜单分数为示例数据。");
+    byId("lxb-notes").innerHTML = lines.map(function (l) { return "<li>" + l + "</li>"; }).join("");
+  }
+
+  function topBy(t) {
+    return ROWS.slice().sort(function (a, b) { return qOf(b, t) - qOf(a, t); })[0];
+  }
+  function renderTakeaways() {
+    var W = TRACKS[0], S = TRACKS[1], P = TRACKS[2];
+    var w = topBy(W), s = topBy(S), p = topBy(P);
+    var gap = ROWS.slice().sort(function (a, b) { return (b.s.writer[0] - b.s.writer[1]) - (a.s.writer[0] - a.s.writer[1]); })[0];
+    var items = [];
+    if (state.allTracks) {
+      items.push("没有一家通吃：<b>" + w.name + "</b> 以 <b>" + qOf(w, W).toFixed(1) + "</b> 领跑文字，<b>" + s.name + "</b> 以 <b>" + qOf(s, S).toFixed(1) + "</b> 领跑表格，<b>" + p.name + "</b> 以 <b>" + qOf(p, P).toFixed(1) + "</b> 领跑演示。");
+    } else {
+      items.push("文字组件已出分：<b>" + w.name + "</b> 以 <b>" + qOf(w, W).toFixed(1) + "</b> 领跑；表格与演示完成评测后上线。");
+    }
+    items.push("内容强不等于视觉强：<b>" + gap.name + "</b> 的文字内容 C 为 <b>" + gap.s.writer[0].toFixed(1) + "</b>，视觉 V 只有 <b>" + gap.s.writer[1].toFixed(1) + "</b>。");
+    var g = state.allTracks ? s : w, gt = state.allTracks ? S : W;
+    items.push("质量分要和基线通过率一起读：<b>" + g.name + "</b> 的" + gt.label + "质量分最高（<b>" + qOf(g, gt).toFixed(1) + "</b>），仍有 <b>" + (100 - g.s[gt.key][2]) + "%</b> 的任务未过 Gate。");
+    byId("lxb-takeaways").innerHTML = items.map(function (t) { return "<li><span>" + t + "</span></li>"; }).join("");
+  }
+
+  function block(cls, title, weight, rows, unit) {
+    var mx = Math.max.apply(null, rows.map(function (r) { return r[1] == null ? 0 : r[1]; }));
+    var body = rows.map(function (r) {
+      var has = r[1] != null;
+      var bar = has ? '<i style="width:' + (r[1] / mx * 100).toFixed(0) + '%"></i>' : "";
+      var ctCls = r[2] === "扣分" ? "ct dmg" : "ct";
+      return '<div class="rb ' + cls + '"><span class="nm">' + r[0] + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="w">' + (has ? r[1] + unit : "—") + '</span><span class="' + ctCls + '">' + r[2] + "</span></div>";
+    }).join("");
+    return '<div class="rb-block"><div class="rb-head ' + cls + '"><b>' + title + "</b><span>" + weight + "</span></div>" + body + "</div>";
+  }
+  function renderRubric() {
+    var modes = RUBRIC[ui.comp];
+    if (ui.mode >= modes.length) ui.mode = 0;
+    var m = modes[ui.mode];
+    var wrap = byId("lxb-modes");
+    wrap.hidden = modes.length < 2;
+    wrap.innerHTML = modes.map(function (x, i) {
+      return '<button type="button" data-mode="' + i + '" aria-pressed="' + (i === ui.mode ? "true" : "false") + '">' + x.label + "</button>";
+    }).join("");
+    byId("lxb-rubric").innerHTML =
+      '<div class="lxb-chips">' + m.gate.map(function (g) { return '<span class="chip gate">' + g + "</span>"; }).join("") + "</div>" +
+      block("c", "C 内容层", m.cw, m.c, m.unit) +
+      block("v", "V 视觉层", m.vw, m.v, m.unit) +
+      '<div class="lxb-formula">' + m.formula + "</div>";
+  }
+
+  function syncPressed() {
+    [["data-view", ui.view], ["data-kind", ui.kind], ["data-comp", ui.comp]].forEach(function (p) {
+      root.querySelectorAll("[" + p[0] + "]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute(p[0]) === p[1] ? "true" : "false");
+      });
+    });
+  }
+
+  function render() {
+    renderBody();
+    renderNotes();
+    renderTakeaways();
+    renderRubric();
+    syncPressed();
+  }
+
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !root.contains(b)) return;
+    var refocus = null;
+    if (b.hasAttribute("data-view")) {
+      ui.view = b.getAttribute("data-view");
+    } else if (b.hasAttribute("data-kind")) {
+      ui.kind = b.getAttribute("data-kind");
+    } else if (b.hasAttribute("data-sort")) {
+      var k = b.getAttribute("data-sort");
+      if (ui.sortKey === k) ui.sortDir = -ui.sortDir;
+      else { ui.sortKey = k; ui.sortDir = k === "name" ? 1 : -1; }
+      refocus = '[data-sort="' + k + '"]';
+    } else if (b.hasAttribute("data-comp")) {
+      ui.comp = b.getAttribute("data-comp");
+      ui.mode = 0;
+    } else if (b.hasAttribute("data-mode")) {
+      ui.mode = Number(b.getAttribute("data-mode"));
+      refocus = '[data-mode="' + ui.mode + '"]';
+    } else {
+      return;
+    }
+    render();
+    if (refocus) {
+      var again = root.querySelector(refocus);
+      if (again) again.focus();
+    }
+  });
+
+  byId("lxb-q").addEventListener("input", function (e) {
+    ui.q = e.target.value;
+    renderBody();
+  });
+
+  byId("lxb-theme").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("lxbTheme", next); } catch (e) {}
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
