@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="面向真实办公任务的评测基准：文字、表格、演示三个组件的排行榜与评测逻辑。Demo，榜单分数为示例数据。">
-<title>灵犀三组件 Benchmark · Demo</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="Office Benchmark：面向真实办公任务的评测基准，文字、表格、演示三个组件的排行榜与评测逻辑。Demo。">
+<title>Office Benchmark · Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3E.t%7Bfill:%230e1116%7D.b%7Bfill:%23fff%7D@media (prefers-color-scheme:dark)%7B.t%7Bfill:%23f2f3f5%7D.b%7Bfill:%230e1116%7D%7D%3C/style%3E%3Crect class='t' width='16' height='16' rx='4'/%3E%3Cg class='b'%3E%3Crect x='4' y='3' width='2' height='10'/%3E%3Cpath d='M7 3h1.5a2 2 0 0 1 0 4H7z'/%3E%3Cpath d='M7 8h2.5a2.5 2.5 0 0 1 0 5H7z'/%3E%3C/g%3E%3C/svg%3E">
 <script>
 /* theme init — stays inline in <head> so it runs before first paint */
 (function () {
@@ -21,241 +21,478 @@
 <style>
 :root{
   color-scheme:light;
-  --lxb-accent:#2f62b0;
-  --lxb-accent-text:#2f62b0;
-  --lxb-accent-soft:rgba(47,98,176,.14);
-  --lxb-bg:#fafafb;
-  --lxb-pane:#f3f4f7;
+  --lxb-accent:#2f5fd0;
+  --lxb-accent-text:#2a55bd;
+  --lxb-accent-soft:rgba(47,95,208,.10);
+  --lxb-on-accent:#ffffff;
+  --lxb-bg:#fbfbfc;
+  --lxb-pane:#f4f5f7;
   --lxb-surface:#ffffff;
-  --lxb-surface-2:#eceef3;
-  --lxb-text:#15171c;
-  --lxb-text-2:#4f5562;
-  --lxb-text-3:#687080;
-  --lxb-line:rgba(15,23,42,.10);
-  --lxb-line-2:rgba(15,23,42,.20);
+  --lxb-text:#0e1116;
+  --lxb-text-2:#4a5160;
+  --lxb-text-3:#626a7a;
+  --lxb-line:rgba(14,17,22,.08);
+  --lxb-line-2:rgba(14,17,22,.16);
+  --lxb-fill:rgba(14,17,22,.055);
+  --lxb-fill-soft:rgba(14,17,22,.025);
+  /* inverted fill for the selected segment */
+  --lxb-strong-bg:#0e1116;
+  --lxb-strong-fg:#ffffff;
   /* C 内容层 = blue, V 视觉层 = purple, 通过/系统层 = green, 独立损害 = amber */
   --lxb-c:#2a59a6;
-  --lxb-c-soft:#e4edfb;
+  --lxb-c-soft:#e6eefb;
   --lxb-c-fill:#4a7fd6;
   --lxb-v:#6344b0;
-  --lxb-v-soft:#ece6f9;
+  --lxb-v-soft:#eee9fa;
   --lxb-v-fill:#8565d8;
   --lxb-ok:#1f7354;
-  --lxb-ok-soft:#e2f3ea;
+  --lxb-ok-soft:#e3f3ea;
   --lxb-dmg:#9a5714;
   --lxb-dmg-soft:#fbeede;
   --lxb-dmg-fill:#e09a45;
+  --lxb-shadow:0 1px 2px rgba(14,17,22,.05),0 8px 24px rgba(14,17,22,.04);
+  --lxb-sans:"PingFang SC",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI","Microsoft YaHei",sans-serif;
+  --lxb-mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --lxb-latin:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Arial,sans-serif;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --lxb-accent-text:#8da9d4;
-  --lxb-accent-soft:rgba(74,127,214,.22);
-  --lxb-bg:#0b0c10;
-  --lxb-pane:#101218;
-  --lxb-surface:#171a21;
-  --lxb-surface-2:#20242d;
-  --lxb-text:#f1f2f5;
-  --lxb-text-2:#b6bbc7;
-  --lxb-text-3:#8f95a4;
-  --lxb-line:rgba(255,255,255,.10);
-  --lxb-line-2:rgba(255,255,255,.20);
+  --lxb-accent:#3f6fe0;
+  --lxb-accent-text:#93b4f8;
+  --lxb-accent-soft:rgba(91,141,239,.18);
+  --lxb-bg:#0a0b0f;
+  --lxb-pane:#0f1116;
+  --lxb-surface:#15181f;
+  --lxb-text:#f2f3f5;
+  --lxb-text-2:#b4bac6;
+  --lxb-text-3:#8a91a0;
+  --lxb-line:rgba(255,255,255,.09);
+  --lxb-line-2:rgba(255,255,255,.18);
+  --lxb-fill:rgba(255,255,255,.075);
+  --lxb-fill-soft:rgba(255,255,255,.035);
+  --lxb-strong-bg:#f2f3f5;
+  --lxb-strong-fg:#0e1116;
   --lxb-c:#93b7f6;
-  --lxb-c-soft:rgba(88,140,235,.20);
+  --lxb-c-soft:rgba(88,140,235,.18);
   --lxb-c-fill:#5d8fe6;
   --lxb-v:#bca6f3;
-  --lxb-v-soft:rgba(150,120,235,.20);
+  --lxb-v-soft:rgba(150,120,235,.18);
   --lxb-v-fill:#9478e6;
   --lxb-ok:#74d8ad;
-  --lxb-ok-soft:rgba(60,180,130,.18);
+  --lxb-ok-soft:rgba(60,180,130,.16);
   --lxb-dmg:#f0b676;
-  --lxb-dmg-soft:rgba(230,150,60,.20);
+  --lxb-dmg-soft:rgba(230,150,60,.18);
   --lxb-dmg-fill:#d9933f;
+  --lxb-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);
 }
 html,body{margin:0}
+html{scroll-behavior:smooth}
+#lxb-board,#lxb-eval,#lxb-example{scroll-margin-top:60px}
 body{
   background:var(--lxb-bg);
   color:var(--lxb-text);
-  font-family:"PingFang SC",-apple-system,"Helvetica Neue","Microsoft YaHei",sans-serif;
-  font-size:13px;
-  line-height:1.55;
+  font-family:var(--lxb-sans);
+  font-size:14px;
+  line-height:1.6;
   -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
 }
-#lxb-app{max-width:1760px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column}
+#lxb-app{max-width:1440px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column}
 #lxb-app *{box-sizing:border-box}
-#lxb-app h1,#lxb-app h2,#lxb-app p,#lxb-app ul,#lxb-app ol{margin:0;padding:0}
+#lxb-app h1,#lxb-app h2,#lxb-app h3,#lxb-app p,#lxb-app ul,#lxb-app ol,#lxb-app dl,#lxb-app dt,#lxb-app dd{margin:0;padding:0}
 #lxb-app ul,#lxb-app ol{list-style:none}
 #lxb-app button{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;text-align:inherit;cursor:pointer}
+#lxb-app :focus-visible{outline:2px solid var(--lxb-accent-text);outline-offset:2px}
 #lxb-app sup{font-size:11px;color:var(--lxb-text-3);margin-left:1px}
 
 /* top bar */
-#lxb-app .lxb-top{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px 18px;background:var(--lxb-surface);border-bottom:1px solid var(--lxb-line)}
-#lxb-app .lxb-brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-right:auto;white-space:nowrap}
-#lxb-app .lxb-logo{width:24px;height:24px;border-radius:7px;background:var(--lxb-accent);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
-#lxb-app .lxb-nav{display:flex;gap:2px;flex-wrap:wrap}
-#lxb-app .lxb-nav span{padding:5px 11px;border-radius:7px;color:var(--lxb-text-2);white-space:nowrap}
-#lxb-app .lxb-nav .is-current{background:var(--lxb-accent);color:#fff;font-weight:600}
+#lxb-app .lxb-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px 24px;min-height:60px;padding:0 28px;background:var(--lxb-surface);border-bottom:1px solid var(--lxb-line)}
+#lxb-app .lxb-brand{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;white-space:nowrap}
+#lxb-app .lxb-brand .lxb-word{overflow:hidden;text-overflow:ellipsis}
+/* wordmark: one colour, two weights */
+#lxb-app .lxb-word{font-family:var(--lxb-latin);font-weight:500;letter-spacing:-.015em;line-height:1.2;white-space:nowrap}
+#lxb-app .lxb-word b{font-weight:800}
+/* mark: an ink tile with a stencil B; the tile follows the text colour, so it flips with the theme */
+#lxb-app .lxb-logo{flex:none;display:block;width:28px;height:28px;color:var(--lxb-text)}
+#lxb-app .lxb-logo svg{display:block;width:100%;height:100%}
+#lxb-app .lxb-logo .b{fill:var(--lxb-surface)}
+#lxb-app .lxb-nav{display:flex;gap:4px;flex-wrap:wrap}
+#lxb-app .lxb-nav a,#lxb-app .lxb-nav span{padding:7px 14px;border-radius:8px;font-size:14px;line-height:1.4;color:var(--lxb-text-2);white-space:nowrap;text-decoration:none;transition:background-color .15s,color .15s}
+#lxb-app .lxb-nav a:hover{background:var(--lxb-fill);color:var(--lxb-text)}
+#lxb-app .lxb-nav a.is-current{background:var(--lxb-accent);color:var(--lxb-on-accent);font-weight:600}
 #lxb-app .lxb-nav .is-soon{color:var(--lxb-text-3);cursor:default}
-#lxb-app .lxb-ctl{display:flex;align-items:center;gap:8px;color:var(--lxb-text-2)}
-#lxb-app .lxb-lang{display:inline-flex;padding:3px;border-radius:8px;background:var(--lxb-surface-2);font-size:12px}
-#lxb-app .lxb-lang span{padding:2px 9px;border-radius:6px}
-#lxb-app .lxb-lang .on{background:var(--lxb-surface);color:var(--lxb-text);font-weight:600}
-#lxb-app .lxb-lang .is-soon{color:var(--lxb-text-3);cursor:default}
-#lxb-app .lxb-theme{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1px solid var(--lxb-line)}
+#lxb-app .lxb-nav .is-soon::after{content:"待发布";margin-left:6px;padding:1px 5px;border:1px solid var(--lxb-line-2);border-radius:4px;font-size:11px;line-height:1.4}
+#lxb-app .lxb-ctl{display:flex;align-items:center;gap:10px;justify-self:end;color:var(--lxb-text-2)}
+#lxb-app .lxb-theme{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid var(--lxb-line-2);color:var(--lxb-text-2);transition:background-color .15s,color .15s}
+#lxb-app .lxb-theme:hover{background:var(--lxb-fill);color:var(--lxb-text)}
 #lxb-app .lxb-theme svg{display:block}
 #lxb-app .lxb-theme .i-sun{display:none}
 :root[data-theme="dark"] #lxb-app .lxb-theme .i-sun{display:block}
 :root[data-theme="dark"] #lxb-app .lxb-theme .i-moon{display:none}
 
 /* frame */
-#lxb-app .lxb-frame{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+#lxb-app .lxb-frame{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
 #lxb-app .lxb-left{background:var(--lxb-pane);border-right:1px solid var(--lxb-line);min-width:0}
-#lxb-app .lxb-title{padding:22px 22px 18px;border-bottom:1px solid var(--lxb-line)}
+#lxb-app .lxb-title{padding:36px 40px 28px}
 #lxb-app .lxb-pills{display:flex;gap:8px;flex-wrap:wrap}
-#lxb-app .lxb-pill{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;font-size:11px;letter-spacing:.02em;background:var(--lxb-surface-2);color:var(--lxb-text-2);white-space:nowrap}
-#lxb-app .lxb-pill.is-accent{background:var(--lxb-accent-soft);color:var(--lxb-accent-text);font-weight:600}
-#lxb-app .lxb-title h1{font-size:25px;line-height:1.25;font-weight:650;letter-spacing:-.01em;margin:12px 0 8px}
-#lxb-app .lxb-title p{color:var(--lxb-text-2)}
-#lxb-app .lxb-title p b{color:var(--lxb-text);font-weight:600}
-#lxb-app .lxb-stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12px;color:var(--lxb-text-2)}
-#lxb-app .lxb-stats b{font-size:15px;font-weight:650;color:var(--lxb-text);font-variant-numeric:tabular-nums;margin-right:4px}
+#lxb-app .lxb-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--lxb-line-2);font-size:12px;line-height:1;letter-spacing:.03em;color:var(--lxb-text-2);white-space:nowrap}
+#lxb-app .lxb-pill.is-accent{border-color:transparent;background:var(--lxb-accent-soft);color:var(--lxb-accent-text);font-weight:600}
+/* hero lockup: the mark and the wordmark at display size */
+#lxb-app .lxb-hero{display:flex;align-items:center;gap:16px;margin:20px 0 0;font-size:44px;font-weight:inherit;line-height:1.1}
+#lxb-app .lxb-hero .lxb-logo{width:56px;height:56px}
+#lxb-app .lxb-hero .lxb-logo .b{fill:var(--lxb-pane)}
+#lxb-app .lxb-hero .lxb-word{letter-spacing:-.035em;white-space:normal}
+#lxb-app .lxb-lead{max-width:44em;margin-top:18px;font-size:15px;line-height:1.7;color:var(--lxb-text-2)}
+#lxb-app .lxb-lead b{color:var(--lxb-text);font-weight:600}
+/* the two partners, right under the title like the author line of a paper; heights are set per logo
+   so the two marks read at the same optical size */
+#lxb-app .lxb-by{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:18px}
+#lxb-app .lxb-by-logo{display:block;flex:none}
+#lxb-app .lxb-by-logo img{display:block;width:auto;height:var(--h)}
+#lxb-app .lxb-by-logo.is-wps{--h:34px}
+#lxb-app .lxb-by-logo.is-zhipu{--h:23px}
+#lxb-app .lxb-by i{font-style:normal;font-size:16px;line-height:1;color:var(--lxb-text-3)}
+/* each logo ships in two versions; show the one that suits the theme */
+#lxb-app .lxb-by-logo img.on-dark{display:none}
+:root[data-theme="dark"] #lxb-app .lxb-by-logo img.on-light{display:none}
+:root[data-theme="dark"] #lxb-app .lxb-by-logo img.on-dark{display:block}
+#lxb-app .lxb-stats{display:flex;flex-wrap:wrap;gap:16px 0;margin-top:24px}
+#lxb-app .lxb-stats > div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:0 28px;border-left:1px solid var(--lxb-line-2)}
+#lxb-app .lxb-stats > div:first-child{padding-left:0;border-left:0}
+#lxb-app .lxb-stats dd{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#lxb-app .lxb-stats dd small{margin-left:3px;font-size:12px;font-weight:400;letter-spacing:0;color:var(--lxb-text-3)}
+#lxb-app .lxb-stats dd.is-pending{color:var(--lxb-text-3)}
+#lxb-app .lxb-stats dt{margin-top:4px;font-size:12px;line-height:1.5;color:var(--lxb-text-3)}
+#lxb-app .lxb-stats dt b{display:block;font-size:13px;font-weight:600;color:var(--lxb-text)}
+#lxb-app .lxb-stats .cap{display:block}
 
 /* leaderboard */
-#lxb-app .lxb-lb{padding:16px 18px 22px}
-#lxb-app .lxb-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-#lxb-app .lxb-seg{display:inline-flex;flex-wrap:wrap;padding:3px;gap:2px;border-radius:9px;background:var(--lxb-surface-2);border:1px solid var(--lxb-line)}
-#lxb-app .lxb-seg button{height:26px;padding:0 10px;border-radius:6px;font-size:12px;color:var(--lxb-text-2);white-space:nowrap}
-#lxb-app .lxb-seg button[aria-pressed="true"]{background:var(--lxb-surface);color:var(--lxb-text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
-#lxb-app .lxb-search{flex:1;min-width:120px;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;background:var(--lxb-surface);border:1px solid var(--lxb-line-2);color:var(--lxb-text-3)}
-#lxb-app .lxb-search:focus-within{outline:2px solid var(--lxb-accent);outline-offset:1px}
+#lxb-app .lxb-lb{padding:0 40px 40px}
+#lxb-app .lxb-toolbar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-bottom:14px}
+#lxb-app .lxb-hint{margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--lxb-text-3)}
+#lxb-app .lxb-hint[hidden]{display:none}
+#lxb-app .lxb-seg{display:inline-flex;flex-wrap:wrap;padding:3px;gap:2px;border-radius:10px;background:var(--lxb-fill)}
+#lxb-app .lxb-seg button{height:30px;padding:0 13px;border-radius:7px;font-size:13px;color:var(--lxb-text-2);white-space:nowrap;transition:background-color .15s,color .15s}
+#lxb-app .lxb-seg button:hover{color:var(--lxb-text)}
+#lxb-app .lxb-seg button[aria-pressed="true"]{background:var(--lxb-strong-bg);color:var(--lxb-strong-fg);font-weight:600}
+#lxb-app .lxb-ghost{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px}
+#lxb-app .lxb-ghost button{height:30px;padding:0 10px;border-radius:7px;font-size:13px;color:var(--lxb-text-3);white-space:nowrap;transition:background-color .15s,color .15s}
+#lxb-app .lxb-ghost button:hover{color:var(--lxb-text)}
+#lxb-app .lxb-ghost button[aria-pressed="true"]{background:var(--lxb-strong-bg);color:var(--lxb-strong-fg);font-weight:600}
+#lxb-app .lxb-search{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;background:var(--lxb-surface);border:1px solid var(--lxb-line-2);color:var(--lxb-text-3);transition:border-color .15s,box-shadow .15s}
+#lxb-app .lxb-search:focus-within{border-color:var(--lxb-accent-text);box-shadow:0 0 0 3px var(--lxb-accent-soft)}
 #lxb-app .lxb-search svg{flex:none}
-#lxb-app .lxb-search input{flex:1;min-width:0;width:auto;height:auto;min-height:0;border:0;outline:0;border-radius:0;box-shadow:none;background:transparent;padding:0;margin:0;font:inherit;color:var(--lxb-text);-webkit-appearance:none;appearance:none}
+#lxb-app .lxb-search input{flex:1;min-width:0;width:auto;height:auto;min-height:0;border:0;outline:0;border-radius:0;box-shadow:none;background:transparent;padding:0;margin:0;font:inherit;font-size:13px;color:var(--lxb-text);-webkit-appearance:none;appearance:none}
 #lxb-app .lxb-search input::placeholder{color:var(--lxb-text-3)}
-#lxb-app .lxb-card{background:var(--lxb-surface);border:1px solid var(--lxb-line);border-radius:8px;overflow:hidden}
-#lxb-app .lxb-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;margin:0}
-#lxb-app .lxb-table th{padding:0;background:var(--lxb-surface-2);border:0;border-bottom:1px solid var(--lxb-line);text-align:right;vertical-align:bottom;color:var(--lxb-text-2)}
-#lxb-app .lxb-table th button{display:block;width:100%;padding:8px;text-align:inherit;font-size:11px;font-weight:600;line-height:1.35;color:inherit}
-#lxb-app .lxb-table th[aria-sort="ascending"],#lxb-app .lxb-table th[aria-sort="descending"]{color:var(--lxb-text)}
-#lxb-app .lxb-table th.c-model{text-align:left;width:34%}
-#lxb-app .lxb-table td{padding:7px 8px;border:0;border-bottom:1px solid var(--lxb-line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--lxb-text);vertical-align:middle}
+#lxb-app .lxb-card{background:var(--lxb-surface);border:1px solid var(--lxb-line);border-radius:12px;overflow:hidden;box-shadow:var(--lxb-shadow)}
+#lxb-app .lxb-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
+#lxb-app .lxb-table th{padding:0;border:0;border-bottom:1px solid var(--lxb-line);text-align:right;vertical-align:bottom;font-weight:400;color:var(--lxb-text-3)}
+#lxb-app .lxb-table th button{display:block;width:100%;padding:11px 14px 10px;text-align:inherit;color:inherit;transition:color .15s}
+#lxb-app .lxb-table th button:hover{color:var(--lxb-text)}
+/* score columns keep extra room on the right, where footnote marks hang */
+#lxb-app .lxb-table th:not(.c-model) button,#lxb-app .lxb-table tr.row > td:not(.c-model){padding-right:18px}
+#lxb-app .lxb-table .hl{display:block;font-size:12px;line-height:1.4;font-weight:600;letter-spacing:.02em;color:var(--lxb-text-2)}
+#lxb-app .lxb-table .hs{display:block;font-size:11px;line-height:1.4;white-space:nowrap}
+#lxb-app .lxb-table .hs .sm{display:none}
+#lxb-app .lxb-table .hl .sm{display:none}
+#lxb-app .lxb-table th[aria-sort="ascending"] .hl,#lxb-app .lxb-table th[aria-sort="descending"] .hl{color:var(--lxb-text)}
+#lxb-app .lxb-table th.c-model{text-align:left;width:36%}
+/* the longest name needs about 240px; give the name column more as the board gets narrower */
+@media (max-width:1400px){#lxb-app .lxb-table th.c-model{width:38%}}
+@media (max-width:1299px){#lxb-app .lxb-table th.c-model{width:40%}}
+@media (max-width:1199px){#lxb-app .lxb-table th.c-model{width:45%}}
+#lxb-app .lxb-table th.c-model.is-wide{width:52%}
+#lxb-app .lxb-table td{padding:10px 14px;border:0;border-bottom:1px solid var(--lxb-line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--lxb-text);vertical-align:middle}
+#lxb-app .lxb-table tr.row{cursor:pointer;transition:background-color .12s}
+#lxb-app .lxb-table tr.row:hover{background:var(--lxb-fill)}
+#lxb-app .lxb-table tr.row.is-open{background:var(--lxb-fill-soft)}
+#lxb-app .lxb-table tr.detail{background:var(--lxb-pane)}
+:root[data-theme="dark"] #lxb-app .lxb-table tr.detail{background:rgba(255,255,255,.05)}
+#lxb-app .lxb-table tr.row.is-open > td{border-bottom-color:transparent}
+/* expanded row: who the participant is, then each component's score with what is known beneath it */
+#lxb-app .lxb-table tr.detail > td{padding:2px 14px 18px 58px;text-align:left;white-space:normal}
+#lxb-app .dt{display:grid;gap:14px}
+#lxb-app .dt-meta{display:flex;flex-wrap:wrap;gap:8px 32px}
+#lxb-app .dt-meta dt{font-size:11px;line-height:1.5;letter-spacing:.06em;color:var(--lxb-text-3)}
+#lxb-app .dt-meta dd{font-size:13px;line-height:1.5}
+#lxb-app .lxb-table .dt-grid{width:100%;max-width:640px;border-collapse:collapse;table-layout:auto}
+#lxb-app .lxb-table .dt-grid th,#lxb-app .lxb-table .dt-grid td{padding:6px 0;border:0;border-top:1px solid var(--lxb-line);text-align:right;vertical-align:top;white-space:nowrap;font-size:13px;line-height:1.5;font-weight:400;color:var(--lxb-text)}
+#lxb-app .lxb-table .dt-grid thead th{padding:0 0 6px;border-top:0;font-size:11px;color:var(--lxb-text-3)}
+#lxb-app .lxb-table .dt-grid th:first-child{padding-right:24px;text-align:left;color:var(--lxb-text-2)}
+#lxb-app .lxb-table .dt-grid .cv{font-size:inherit;line-height:inherit}
+/* the notes column takes the rest of the width and may wrap between items, never inside one */
+#lxb-app .lxb-table .dt-grid .c-note{width:100%;padding-left:32px;text-align:left;white-space:normal;color:var(--lxb-text-2)}
+#lxb-app .lxb-table .dt-grid .c-note span{white-space:nowrap}
+/* a footnote explanation is a sentence, so it may wrap */
+#lxb-app .lxb-table .dt-grid .c-note span.fx{white-space:normal}
+#lxb-app .lxb-table .dt-grid .c-note b{font-weight:600;color:var(--lxb-text)}
+#lxb-app .lxb-table .dt-grid .c-note i{font-style:normal;color:var(--lxb-text-3)}
+#lxb-app .lxb-table .dt-grid td.empty{color:var(--lxb-text-3)}
 #lxb-app .lxb-table tr:last-child td{border-bottom:0}
 #lxb-app .lxb-table td.c-model{text-align:left;overflow:hidden}
 #lxb-app .lxb-table td.empty{color:var(--lxb-text-3)}
-#lxb-app .cv{display:block;line-height:1.35}
-#lxb-app .cs{display:block;font-size:11px;line-height:1.3;color:var(--lxb-text-3)}
-#lxb-app td.best .cv{color:var(--lxb-accent-text);font-weight:600}
-#lxb-app td.avg .cv{font-weight:600}
-#lxb-app .mc{display:flex;align-items:center;gap:8px;min-width:0}
+#lxb-app .cv{position:relative;display:block;font-size:14px;line-height:1.4}
+/* footnote marks hang off the right edge of a score, so the digits stay aligned down the column */
+#lxb-app .cv sup{position:absolute;left:100%;top:-2px;font-size:11px;line-height:1.4;font-weight:400;color:var(--lxb-text-3)}
+#lxb-app td.best .cv{font-weight:700}
+#lxb-app td.avg .cv{font-size:15px;font-weight:700}
+#lxb-app td.avg.best .cv{color:var(--lxb-accent-text)}
+#lxb-app .mc{display:flex;align-items:center;gap:12px;min-width:0}
 #lxb-app .mt{min-width:0}
-#lxb-app .org{flex:none;width:22px;height:22px;border-radius:6px;background:var(--lxb-surface-2);color:var(--lxb-text-2);display:grid;place-items:center;font-size:11px;font-weight:600}
-#lxb-app .mn{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-#lxb-app .mm{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--lxb-text-3);min-width:0}
+#lxb-app .av{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;overflow:hidden;background:var(--av-bg);color:var(--av-fg);font-size:13px;line-height:1;font-weight:700}
+/* vendor and product marks: a glyph on a white tile in both themes (is-fit / is-full), or artwork that is its own tile (is-bleed) */
+#lxb-app .av.is-fit,#lxb-app .av.is-full{background:#fff;box-shadow:inset 0 0 0 1px rgba(14,17,22,.18)}
+#lxb-app .av.is-bleed{background:transparent;box-shadow:0 0 0 1px rgba(14,17,22,.18)}
+:root[data-theme="dark"] #lxb-app .av.is-bleed{box-shadow:0 0 0 1px rgba(255,255,255,.38)}
+#lxb-app .av img{display:block;width:100%;height:100%;object-fit:contain}
+#lxb-app .av.is-fit img{width:22px;height:22px}
+#lxb-app .av.is-full img{width:26px;height:26px}
+#lxb-app .mn{display:inline-flex;align-items:center;max-width:100%;font-size:14px;line-height:1.4;font-weight:600;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#lxb-app .chev{flex:none;margin-left:auto;width:6px;height:6px;border-right:1.5px solid var(--lxb-text-3);border-bottom:1.5px solid var(--lxb-text-3);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+#lxb-app tr.row.is-open .chev{transform:translateY(2px) rotate(-135deg)}
+#lxb-app .mm{display:flex;align-items:center;gap:6px;margin-top:1px;font-size:12px;line-height:1.35;color:var(--lxb-text-3);min-width:0}
 #lxb-app .mv{overflow:hidden;text-overflow:ellipsis}
-#lxb-app .tg{flex:none;display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;font-size:11px}
-#lxb-app .tg.model{background:var(--lxb-c-soft);color:var(--lxb-c)}
-#lxb-app .tg.product{background:var(--lxb-ok-soft);color:var(--lxb-ok)}
-#lxb-app .soon{display:inline-block;padding:0 5px;border-radius:999px;background:var(--lxb-surface);color:var(--lxb-text-3);font-size:11px;font-weight:400}
-#lxb-app .lxb-notes{margin-top:10px;display:grid;gap:4px}
-#lxb-app .lxb-notes li{position:relative;padding-left:11px;font-size:11.5px;color:var(--lxb-text-3)}
-#lxb-app .lxb-notes li::before{content:"";position:absolute;left:0;top:.72em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.7}
+#lxb-app .tg{flex:none;display:inline-flex;align-items:center;height:17px;padding:0 5px;border-radius:4px;border:1px solid var(--lxb-line-2);font-size:11px;line-height:1;color:var(--lxb-text-2)}
+/* fallback when a participant has no icon: a tinted initial */
+#lxb-app .av-0{--av-bg:#e3ecfd;--av-fg:#2550b8}
+#lxb-app .av-1{--av-bg:#ece6fb;--av-fg:#5b3fb3}
+#lxb-app .av-2{--av-bg:#dcf2ef;--av-fg:#0f6f68}
+#lxb-app .av-3{--av-bg:#fbefd9;--av-fg:#8f5512}
+#lxb-app .av-4{--av-bg:#fde6ea;--av-fg:#ad2239}
+#lxb-app .av-5{--av-bg:#e1f3e5;--av-fg:#1e7439}
+#lxb-app .av-6{--av-bg:#e7eaef;--av-fg:#3d4656}
+#lxb-app .av-7{--av-bg:#fde9dc;--av-fg:#a84517}
+:root[data-theme="dark"] #lxb-app .av-0{--av-bg:rgba(91,141,239,.22);--av-fg:#a9c4fb}
+:root[data-theme="dark"] #lxb-app .av-1{--av-bg:rgba(150,120,235,.24);--av-fg:#c9b8f7}
+:root[data-theme="dark"] #lxb-app .av-2{--av-bg:rgba(45,180,170,.20);--av-fg:#7fdcd3}
+:root[data-theme="dark"] #lxb-app .av-3{--av-bg:rgba(230,160,60,.20);--av-fg:#f1c27d}
+:root[data-theme="dark"] #lxb-app .av-4{--av-bg:rgba(240,90,120,.20);--av-fg:#f7a6b7}
+:root[data-theme="dark"] #lxb-app .av-5{--av-bg:rgba(70,190,110,.20);--av-fg:#8fdfaa}
+:root[data-theme="dark"] #lxb-app .av-6{--av-bg:rgba(150,160,180,.22);--av-fg:#c5cbd8}
+:root[data-theme="dark"] #lxb-app .av-7{--av-bg:rgba(240,130,70,.20);--av-fg:#f6b08a}
+#lxb-app .lxb-notes-title{margin-top:22px;font-size:12px;line-height:1.5;font-weight:600;letter-spacing:.06em;color:var(--lxb-text-2)}
+#lxb-app .lxb-notes{margin-top:8px;display:grid;gap:5px}
+#lxb-app .lxb-notes li{position:relative;padding-left:13px;font-size:12px;line-height:1.7;color:var(--lxb-text-3)}
+#lxb-app .lxb-notes li::before{content:"";position:absolute;left:1px;top:.8em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
 
 /* article */
-#lxb-app .lxb-right{padding:2px 24px 20px;min-width:0}
-#lxb-app .lxb-sec{padding:22px 0;border-bottom:1px solid var(--lxb-line)}
+#lxb-app .lxb-right{padding:8px 48px 40px;min-width:0}
+#lxb-app .lxb-sec{padding:36px 0;border-bottom:1px solid var(--lxb-line)}
 #lxb-app .lxb-sec:last-child{border-bottom:0}
-#lxb-app .lxb-idx{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--lxb-accent-text);margin-bottom:4px;font-variant-numeric:tabular-nums}
-#lxb-app h2{font-size:17px;line-height:1.3;font-weight:600;margin-bottom:12px}
-#lxb-app .lxb-band{padding:22px 24px 24px;border-top:1px solid var(--lxb-line)}
-#lxb-app .lxb-takeaways{display:grid;gap:9px}
-#lxb-app .lxb-takeaways li{display:flex;gap:9px;font-size:12.5px;color:var(--lxb-text-2)}
-#lxb-app .lxb-takeaways li::before{content:"✓";flex:none;width:17px;height:17px;margin-top:2px;border-radius:50%;background:var(--lxb-accent-soft);color:var(--lxb-accent-text);display:grid;place-items:center;font-size:11px}
+#lxb-app .lxb-idx{font-family:var(--lxb-mono);font-size:11px;line-height:1.4;font-weight:600;letter-spacing:.12em;color:var(--lxb-accent-text);margin-bottom:8px}
+#lxb-app h2{font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin-bottom:18px}
+#lxb-app .lxb-takeaways{display:grid;gap:14px}
+#lxb-app .lxb-takeaways li{display:flex;gap:12px;font-size:14px;line-height:1.7;color:var(--lxb-text-2)}
+#lxb-app .lxb-takeaways li::before{content:"✓";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--lxb-accent-soft);color:var(--lxb-accent-text);display:grid;place-items:center;font-size:11px;line-height:1;font-weight:700}
 #lxb-app .lxb-takeaways b{color:var(--lxb-text);font-weight:600}
 
 /* evaluation flow */
-#lxb-app .lxb-pipe{display:flex;flex-wrap:wrap;gap:6px 0;margin-bottom:10px}
-#lxb-app .lxb-pipe li{display:flex;align-items:center;font-size:12px}
-#lxb-app .lxb-pipe .st{padding:5px 9px;border-radius:7px;background:var(--lxb-surface-2);line-height:1.35}
-#lxb-app .lxb-pipe .st small{display:block;font-size:11px;color:var(--lxb-text-3)}
-#lxb-app .lxb-pipe .st.is-gate{background:var(--lxb-accent-soft);color:var(--lxb-accent-text);font-weight:600}
-#lxb-app .lxb-pipe .st.is-cv{background:linear-gradient(90deg,var(--lxb-c-soft) 0 50%,var(--lxb-v-soft) 50% 100%);font-weight:600}
-#lxb-app .lxb-pipe .st.is-q{background:var(--lxb-text);color:var(--lxb-bg);font-weight:600}
-#lxb-app .lxb-pipe li:not(:last-child)::after{content:"→";margin:0 6px;color:var(--lxb-text-3)}
-#lxb-app .lxb-aside{display:grid;gap:4px;margin-bottom:14px;font-size:11.5px;color:var(--lxb-text-2)}
-#lxb-app .lxb-aside li{display:flex;align-items:baseline;gap:7px}
+#lxb-app .lxb-sub{margin-bottom:10px;font-size:13px;line-height:1.5;font-weight:600;letter-spacing:.04em;color:var(--lxb-text-2)}
+#lxb-app .lxb-aside + .lxb-sub{margin-top:28px}
+#lxb-app .lxb-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px;margin-bottom:16px}
+#lxb-app .lxb-steps li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;padding:10px 12px;border-radius:10px;background:var(--lxb-fill)}
+#lxb-app .lxb-steps li:not(:nth-child(3n))::after{content:"";position:absolute;right:-14px;top:50%;width:7px;height:7px;border-top:1.5px solid var(--lxb-text-3);border-right:1.5px solid var(--lxb-text-3);transform:translateY(-50%) rotate(45deg)}
+#lxb-app .lxb-steps .n{grid-row:1 / span 2;font-family:var(--lxb-mono);font-size:11px;line-height:1.75;color:var(--lxb-text-3)}
+#lxb-app .lxb-steps b{font-size:13px;line-height:1.45;font-weight:600}
+#lxb-app .lxb-steps small{font-size:12px;line-height:1.45;color:var(--lxb-text-3)}
+#lxb-app .lxb-steps .is-gate{background:var(--lxb-accent-soft)}
+#lxb-app .lxb-steps .is-gate b{color:var(--lxb-accent-text)}
+#lxb-app .lxb-steps .is-cv{background:linear-gradient(90deg,var(--lxb-c-soft) 0 50%,var(--lxb-v-soft) 50% 100%)}
+#lxb-app .lxb-steps .is-q{background:var(--lxb-strong-bg)}
+#lxb-app .lxb-steps .is-q b{color:var(--lxb-strong-fg)}
+#lxb-app .lxb-steps .is-q small,#lxb-app .lxb-steps .is-q .n{color:var(--lxb-strong-fg);opacity:.66}
+/* a near-white tile glares on the dark theme */
+:root[data-theme="dark"] #lxb-app .lxb-steps .is-q{background:rgba(255,255,255,.16)}
+:root[data-theme="dark"] #lxb-app .lxb-steps .is-q b,:root[data-theme="dark"] #lxb-app .lxb-steps .is-q small,:root[data-theme="dark"] #lxb-app .lxb-steps .is-q .n{color:var(--lxb-text)}
+#lxb-app .lxb-aside{display:grid;gap:6px;font-size:13px;line-height:1.6;color:var(--lxb-text-2)}
+#lxb-app .lxb-aside li{display:flex;align-items:baseline;gap:9px}
 #lxb-app .lxb-aside li::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;transform:translateY(-1px)}
 #lxb-app .lxb-aside .sys::before{background:var(--lxb-ok)}
 #lxb-app .lxb-aside .fail::before{background:var(--lxb-dmg-fill)}
-#lxb-app .lxb-tabs{display:flex;flex-wrap:wrap;gap:8px}
-#lxb-app .lxb-chips{display:flex;flex-wrap:wrap;gap:6px}
-#lxb-app .chip{display:inline-flex;align-items:center;min-height:22px;padding:1px 9px;border-radius:6px;font-size:11.5px;background:var(--lxb-surface-2);color:var(--lxb-text-2)}
-#lxb-app .chip.gate{background:var(--lxb-accent-soft);color:var(--lxb-accent-text)}
-#lxb-app .chip.ok{background:var(--lxb-ok-soft);color:var(--lxb-ok)}
-#lxb-app .lxb-rubric{margin-top:12px;display:grid;gap:12px}
-#lxb-app .rb-block{display:grid;gap:7px}
-#lxb-app .rb-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 9px;border-radius:6px;font-size:12px}
-#lxb-app .rb-head b{font-weight:600}
-#lxb-app .rb-head.c{background:var(--lxb-c-soft);color:var(--lxb-c)}
-#lxb-app .rb-head.v{background:var(--lxb-v-soft);color:var(--lxb-v)}
-#lxb-app .rb{display:grid;grid-template-columns:minmax(0,13.5em) minmax(28px,1fr) 38px 40px;align-items:center;gap:9px;font-size:12.5px;padding:0 9px}
-#lxb-app .rb .nm{min-width:0;line-height:1.35;overflow-wrap:anywhere}
-#lxb-app .rb .bar{height:8px;border-radius:999px;background:var(--lxb-surface-2);overflow:hidden}
+#lxb-app .lxb-panel{padding:18px 20px 20px;border:1px solid var(--lxb-line);border-radius:12px;background:var(--lxb-surface);box-shadow:var(--lxb-shadow)}
+#lxb-app .lxb-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:16px}
+#lxb-app .lxb-gates{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#lxb-app .lxb-gates .k{font-family:var(--lxb-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lxb-text-3);margin-right:2px}
+#lxb-app .lxb-chips{display:flex;flex-wrap:wrap;gap:6px 8px}
+#lxb-app .chip{display:inline-flex;align-items:center;min-height:24px;padding:1px 10px;border-radius:7px;border:1px solid var(--lxb-line-2);font-size:12px;line-height:1.5;color:var(--lxb-text-2)}
+#lxb-app .chip.ok{border-color:transparent;background:var(--lxb-ok-soft);color:var(--lxb-ok)}
+#lxb-app .lxb-rubric{display:grid;gap:22px}
+#lxb-app .rb-block{display:grid;gap:9px}
+#lxb-app .rb-head{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--lxb-line);font-size:13px;line-height:1.5}
+#lxb-app .rb-head i{flex:none;width:8px;height:8px;border-radius:2px}
+#lxb-app .rb-head.c i{background:var(--lxb-c-fill)}
+#lxb-app .rb-head.v i{background:var(--lxb-v-fill)}
+#lxb-app .rb-head b{font-weight:650}
+#lxb-app .rb-head span{margin-left:auto;font-size:12px;color:var(--lxb-text-3)}
+#lxb-app .rb{display:grid;grid-template-columns:minmax(0,14.5em) minmax(40px,1fr) 44px 40px;align-items:center;gap:12px;font-size:13px}
+#lxb-app .rb .nm{min-width:0;line-height:1.45;overflow-wrap:anywhere}
+#lxb-app .rb .bar{height:6px;border-radius:999px;background:var(--lxb-fill);overflow:hidden}
+#lxb-app .rb .bar.is-off{background:transparent}
 #lxb-app .rb .bar i{display:block;height:100%;border-radius:999px}
 #lxb-app .rb.c .bar i{background:var(--lxb-c-fill)}
 #lxb-app .rb.v .bar i{background:var(--lxb-v-fill)}
-#lxb-app .rb .w{text-align:right;font-variant-numeric:tabular-nums;color:var(--lxb-text)}
-#lxb-app .rb .ct{font-size:11px;color:var(--lxb-text-3);white-space:nowrap}
+#lxb-app .rb .w{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#lxb-app .rb .ct{font-size:12px;color:var(--lxb-text-3);white-space:nowrap}
 #lxb-app .rb .ct.dmg{color:var(--lxb-dmg)}
-#lxb-app .lxb-formula{padding:8px 10px;border-radius:7px;background:var(--lxb-surface-2);font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:var(--lxb-text);overflow-wrap:anywhere}
+#lxb-app .lxb-formula{padding:10px 12px;border-radius:8px;background:var(--lxb-fill);font-family:var(--lxb-mono);font-size:12px;line-height:1.7;overflow-wrap:anywhere}
 
 /* worked example */
-#lxb-app .lxb-ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px;align-items:start;padding:16px 18px;background:var(--lxb-surface);border:1px solid var(--lxb-line);border-radius:10px}
-#lxb-app .lxb-ex-col{display:grid;gap:12px;min-width:0}
-#lxb-app .lxb-kicker{font-size:11px;letter-spacing:.03em;color:var(--lxb-text-3)}
-#lxb-app .lxb-prompt{font-size:14px;line-height:1.4;font-weight:600;margin:2px 0 8px}
-#lxb-app .lxb-ex .rb{padding:0}
-#lxb-app .lxb-ex .rb-block{gap:6px}
-#lxb-app .sumbar{display:flex;height:14px;border-radius:999px;background:var(--lxb-surface-2);overflow:hidden}
+#lxb-app .lxb-band{padding:44px 48px 56px;border-top:1px solid var(--lxb-line)}
+#lxb-app .lxb-ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:start;padding:28px 30px;background:var(--lxb-surface);border:1px solid var(--lxb-line);border-radius:14px;box-shadow:var(--lxb-shadow)}
+#lxb-app .lxb-ex-col{display:grid;gap:20px;min-width:0}
+#lxb-app .lxb-kicker{font-size:12px;line-height:1.5;letter-spacing:.03em;color:var(--lxb-text-3)}
+#lxb-app .lxb-prompt{font-size:18px;line-height:1.4;font-weight:650;margin:4px 0 12px}
+#lxb-app .lxb-ex .rb-block{gap:11px}
+#lxb-app .sumbar{display:flex;height:12px;border-radius:999px;background:var(--lxb-fill);overflow:hidden}
 #lxb-app .sumbar i{display:block;height:100%}
 #lxb-app .sumbar .c{background:var(--lxb-c-fill)}
 #lxb-app .sumbar .v{background:var(--lxb-v-fill)}
 #lxb-app .sumbar .d{background:repeating-linear-gradient(135deg,var(--lxb-dmg-fill) 0 4px,transparent 4px 7px)}
-#lxb-app .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:11.5px;color:var(--lxb-text-2);font-variant-numeric:tabular-nums}
-#lxb-app .legend li{display:flex;align-items:center;gap:5px}
+#lxb-app .legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:12px;line-height:1.6;color:var(--lxb-text-2);font-variant-numeric:tabular-nums}
+#lxb-app .legend li{display:flex;align-items:center;gap:6px}
 #lxb-app .legend i{width:9px;height:9px;border-radius:2px}
 #lxb-app .legend .c{background:var(--lxb-c-fill)}
 #lxb-app .legend .v{background:var(--lxb-v-fill)}
 #lxb-app .legend .d{background:var(--lxb-dmg-fill)}
-#lxb-app .calc{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:var(--lxb-text-2);overflow-wrap:anywhere}
-#lxb-app .calc b{font-size:15px;color:var(--lxb-text)}
-#lxb-app .why{font-size:12px;color:var(--lxb-dmg);background:var(--lxb-dmg-soft);border-radius:7px;padding:7px 10px}
-#lxb-app .lxb-foot{margin-top:auto;padding:11px 18px;border-top:1px solid var(--lxb-line);background:var(--lxb-surface);text-align:center;font-size:11.5px;color:var(--lxb-text-3)}
+#lxb-app .lxb-calcs{display:grid;gap:8px}
+#lxb-app .calc{font-family:var(--lxb-mono);font-size:13px;line-height:1.6;color:var(--lxb-text-2);overflow-wrap:anywhere}
+#lxb-app .calc b{font-size:20px;line-height:1;color:var(--lxb-text)}
+#lxb-app .why{font-size:12px;line-height:1.65;color:var(--lxb-dmg);background:var(--lxb-dmg-soft);border-radius:9px;padding:10px 12px}
+/* page evidence for the worked example */
+#lxb-app .lxb-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+#lxb-app .lxb-fig{margin:0;border:1px solid var(--lxb-line);border-radius:14px;overflow:hidden;background:var(--lxb-surface);box-shadow:var(--lxb-shadow)}
+#lxb-app .lxb-fig a{position:relative;display:block;background:#fff;cursor:zoom-in}
+#lxb-app .lxb-fig a::after{content:"点击看大图";position:absolute;right:12px;bottom:12px;padding:3px 10px;border-radius:999px;background:rgba(14,17,22,.72);color:#fff;font-size:12px;line-height:1.5}
+:root[data-theme="dark"] #lxb-app .lxb-fig img{filter:brightness(.86)}
+#lxb-app .lxb-fig img{display:block;width:100%;height:auto}
+#lxb-app .lxb-fig figcaption{padding:12px 16px 14px;border-top:1px solid var(--lxb-line);font-size:12px;line-height:1.7;color:var(--lxb-text-2)}
+#lxb-app .lxb-fig figcaption b{color:var(--lxb-text);font-weight:600}
+/* footer: identity on the left, the partners on the right */
+#lxb-app .lxb-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:16px 28px;border-top:1px solid var(--lxb-line);background:var(--lxb-surface);font-size:12px;line-height:1.5;color:var(--lxb-text-3)}
+#lxb-app .lxb-foot-id{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+#lxb-app .lxb-foot-id .lxb-logo{width:20px;height:20px}
+#lxb-app .lxb-foot-id .lxb-word{font-size:13px;color:var(--lxb-text-2)}
+#lxb-app .lxb-foot .lxb-by{margin-top:0;gap:6px 12px}
+#lxb-app .lxb-foot .lxb-by-logo.is-wps{--h:24px}
+#lxb-app .lxb-foot .lxb-by-logo.is-zhipu{--h:16px}
+#lxb-app .lxb-foot .lxb-by i{font-size:13px}
 
-@media (min-width:861px){
-  #lxb-app .lxb-top{position:sticky;top:0;z-index:5}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  #lxb-app *{transition:none !important}
 }
-@media (min-width:1761px){
+@media (min-width:1081px){
+  #lxb-app .lxb-top{position:sticky;top:0;z-index:5}
+  /* clip keeps the rounded corners without becoming the scroll container, so the header can stick */
+  #lxb-app .lxb-card{overflow:clip}
+}
+/* wide screens: the board keeps its place and scrolls on its own; the toolbar and the header stick to the pane */
+@media (min-width:1281px){
+  #lxb-app .lxb-left{position:sticky;top:60px;align-self:start;min-height:calc(100vh - 60px);max-height:calc(100vh - 60px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(14,17,22,.34) transparent}
+  :root[data-theme="dark"] #lxb-app .lxb-left{scrollbar-color:rgba(255,255,255,.34) transparent}
+  #lxb-app .lxb-toolbar{position:sticky;top:0;z-index:3;margin-bottom:0;padding:12px 0 14px;background:var(--lxb-pane)}
+  #lxb-app .lxb-table thead th{position:sticky;top:var(--lxb-sticky,62px);z-index:2;background:var(--lxb-surface);border-bottom-color:transparent;box-shadow:inset 0 -1px 0 var(--lxb-line)}
+}
+/* 1081-1280: the page scrolls as a whole, and the toolbar and the header stick under the top bar */
+@media (min-width:1081px) and (max-width:1280px){
+  #lxb-app .lxb-toolbar{position:sticky;top:60px;z-index:3;margin-bottom:0;padding:12px 0 14px;background:var(--lxb-pane)}
+  #lxb-app .lxb-table thead th{position:sticky;top:calc(60px + var(--lxb-sticky,62px));z-index:2;background:var(--lxb-surface);border-bottom-color:transparent;box-shadow:inset 0 -1px 0 var(--lxb-line)}
+}
+@media (max-width:1299px){
+  #lxb-app .lxb-table th:not(.c-model) button,#lxb-app .lxb-table tr.row > td:not(.c-model){padding-left:4px}
+}
+@media (max-width:1199px){
+  #lxb-app .lxb-table .hs .lg{display:none}
+  #lxb-app .lxb-table .hs .sm{display:inline}
+}
+@media (max-width:560px),(pointer:coarse){
+  #lxb-app .lxb-seg button,#lxb-app .lxb-ghost button{height:36px}
+  #lxb-app .lxb-table th:not(.c-model) button,#lxb-app .lxb-table tr.row > td:not(.c-model){padding-left:0}
+  #lxb-app .lxb-theme{width:36px;height:36px}
+  #lxb-app .lxb-nav a,#lxb-app .lxb-nav span{padding-top:9px;padding-bottom:9px}
+}
+@media (min-width:1441px){
   #lxb-app{border-left:1px solid var(--lxb-line);border-right:1px solid var(--lxb-line)}
 }
-@media (max-width:860px){
+@media (max-width:1280px){
+  #lxb-app .lxb-title{padding:34px 28px 26px}
+  #lxb-app .lxb-lb{padding:0 28px 34px}
+  #lxb-app .lxb-right{padding:4px 32px 32px}
+  #lxb-app .lxb-band{padding:38px 32px 44px}
+  #lxb-app .lxb-hero{font-size:40px}
+  #lxb-app .lxb-hero .lxb-logo{width:52px;height:52px}
+}
+@media (max-width:1080px){
+  #lxb-board,#lxb-eval,#lxb-example{scroll-margin-top:0}
   #lxb-app .lxb-frame{grid-template-columns:minmax(0,1fr)}
   #lxb-app .lxb-left{border-right:0;border-bottom:1px solid var(--lxb-line)}
 }
-@media (max-width:720px){
-  #lxb-app .lxb-ex{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){
+  #lxb-app .lxb-top{grid-template-columns:1fr auto;min-height:0;padding:12px 18px;row-gap:10px}
+  #lxb-app .lxb-ctl{grid-column:2;grid-row:1}
+  #lxb-app .lxb-nav{grid-column:1 / -1;grid-row:2;margin-left:-6px}
+  #lxb-app .lxb-nav .is-soon{display:none}
+  #lxb-app .lxb-figs{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:900px){
+  #lxb-app .lxb-ex{grid-template-columns:minmax(0,1fr);padding:22px 20px}
 }
 @media (max-width:560px){
-  #lxb-app .lxb-band{padding:18px 16px 18px}
-  #lxb-app .lxb-right{padding:2px 16px 16px}
-  #lxb-app .lxb-title{padding:18px 16px 16px}
-  #lxb-app .lxb-lb{padding:14px 12px 18px}
-  #lxb-app .lxb-title h1{font-size:21px}
+  #lxb-app .lxb-top{grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;padding:10px 18px}
+  #lxb-app .lxb-brand .lxb-word{display:none}
+  #lxb-app .lxb-ctl{grid-column:3;grid-row:1}
+  #lxb-app .lxb-nav{grid-column:2;grid-row:1;margin-left:0;flex-wrap:nowrap;overflow:hidden}
+  #lxb-app .lxb-brand{gap:8px;font-size:15px}
+  #lxb-app .lxb-title{padding:26px 18px 22px}
+  #lxb-app .lxb-hero{gap:12px;margin-top:16px;font-size:29px}
+  #lxb-app .lxb-hero .lxb-logo{width:40px;height:40px}
+  #lxb-app .lxb-by{margin-top:14px;gap:8px 12px}
+  #lxb-app .lxb-by-logo.is-wps{--h:28px}
+  #lxb-app .lxb-by-logo.is-zhipu{--h:19px}
+  #lxb-app .lxb-foot{flex-direction:column;align-items:flex-start;padding:16px 18px}
+  #lxb-app .lxb-lead{margin-top:14px;font-size:14px;line-height:1.65}
+  #lxb-app .lxb-stats > div{padding:0 18px}
+  #lxb-app .lxb-stats dd{font-size:22px}
+  #lxb-app .lxb-stats .cap{display:none}
+  #lxb-app .mm{display:none}
+  /* the three 文字 task types get their short names once the columns are narrow */
+  #lxb-app .lxb-table .hl .lg{display:none}
+  #lxb-app .lxb-table .hl .sm{display:inline}
+  #lxb-app .lxb-lb{padding:0 14px 28px}
+  #lxb-app .lxb-right{padding:0 18px 24px}
+  #lxb-app .lxb-sec{padding:28px 0}
+  #lxb-app .lxb-band{padding:30px 14px 36px}
+  #lxb-app .lxb-panel{padding:14px 14px 16px}
+  #lxb-app .lxb-nav a,#lxb-app .lxb-nav span{padding:9px 10px;font-size:13px}
+  #lxb-app .lxb-search input{font-size:16px}
+  #lxb-app .lxb-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+  #lxb-app .lxb-steps li:not(:nth-child(3n))::after{content:none}
+  #lxb-app .lxb-steps li:not(:nth-child(2n))::after{content:"";position:absolute;right:-13px;top:50%;width:7px;height:7px;border-top:1.5px solid var(--lxb-text-3);border-right:1.5px solid var(--lxb-text-3);transform:translateY(-50%) rotate(45deg)}
 }
 @media (max-width:460px){
-  #lxb-app .lxb-table th button,#lxb-app .lxb-table td{padding-left:4px;padding-right:4px}
-  #lxb-app .lxb-table th.c-model{width:31%}
-  #lxb-app .org,#lxb-app .cs,#lxb-app .mv{display:none}
-  #lxb-app .rb{grid-template-columns:minmax(24px,1fr) 36px 38px;gap:3px 7px}
+  #lxb-app .lxb-table th button{padding:10px 6px 10px}
+  #lxb-app .lxb-table td{padding:10px 6px}
+  #lxb-app .lxb-table th:not(.c-model) button,#lxb-app .lxb-table tr.row > td:not(.c-model){padding-left:0;padding-right:18px}
+  #lxb-app .lxb-table .dt-grid th:first-child{padding-right:12px}
+  #lxb-app .lxb-table .dt-grid .c-note{padding-left:22px}
+  #lxb-app .lxb-table th.c-model{width:38%}
+  #lxb-app .lxb-table td.c-model{padding-left:4px;padding-right:4px}
+  #lxb-app .mc{gap:6px}
+  #lxb-app .chev{display:none}
+  #lxb-app .lxb-table tr.detail > td{padding:2px 8px 16px}
+  #lxb-app .lxb-table .dt-grid{max-width:none}
+  #lxb-app .lxb-table .dt-grid th,#lxb-app .lxb-table .dt-grid td{font-size:12px}
+  #lxb-app .lxb-table .dt-grid thead th{font-size:11px}
+  #lxb-app .av{width:26px;height:26px;border-radius:8px;font-size:12px}
+  #lxb-app .av.is-fit img{width:16px;height:16px}
+  #lxb-app .av.is-full img{width:22px;height:22px}
+  #lxb-app .mn,#lxb-app .cv{font-size:13px}
+  #lxb-app td.avg .cv{font-size:13px}
+  #lxb-app .lxb-table .hs{display:none}
+  #lxb-app .rb{grid-template-columns:minmax(24px,1fr) 40px 38px;gap:4px 8px}
   #lxb-app .rb .nm{grid-column:1 / -1}
-  #lxb-app .rb-block,#lxb-app .lxb-ex .rb-block{gap:10px}
+  #lxb-app .calc b{display:block;margin-top:4px}
+  #lxb-app .rb-block,#lxb-app .lxb-ex .rb-block{gap:11px}
 }
 </style>
 </head>
@@ -263,62 +500,58 @@ body{
 
 <div id="lxb-app">
   <header class="lxb-top">
-    <div class="lxb-brand"><span class="lxb-logo" aria-hidden="true">犀</span><span>灵犀三组件 Benchmark</span></div>
-    <nav class="lxb-nav" aria-label="站点导航">
-      <span class="is-current" aria-current="page">排行榜</span>
-      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">测评集</span>
-      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">评分方法</span>
-      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">论文</span>
-      <span class="is-soon" aria-disabled="true" title="Demo 暂未包含">发布资源</span>
+    <div class="lxb-brand"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 28 28" focusable="false"><rect width="28" height="28" rx="7" fill="currentColor"/><g class="b"><rect x="7" y="6" width="4" height="16"/><path d="M13 6h2.5a3.5 3.5 0 0 1 0 7H13z"/><path d="M13 15h4.5a3.5 3.5 0 0 1 0 7H13z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span></div>
+    <nav class="lxb-nav" aria-label="页面导航">
+      <a href="#lxb-board" class="is-current" aria-current="true">排行榜</a>
+      <a href="#lxb-eval">评测逻辑</a>
+      <a href="#lxb-example">评分示例</a>
+      <span class="is-soon" aria-disabled="true" title="页面待补">评分方法</span>
+      <span class="is-soon" aria-disabled="true" title="发布后提供链接">论文</span>
     </nav>
     <div class="lxb-ctl">
-      <span class="lxb-lang" aria-label="语言"><span class="on">中文</span><span class="is-soon" aria-disabled="true" title="英文版待定">EN</span></span>
       <button type="button" class="lxb-theme" id="lxb-theme" aria-label="切换浅色 / 深色主题">
-        <svg class="i-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
-        <svg class="i-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
     </div>
   </header>
 
   <div class="lxb-frame">
-    <section class="lxb-left" aria-label="排行榜">
+    <section class="lxb-left" id="lxb-board" aria-label="排行榜">
       <div class="lxb-title">
         <div class="lxb-pills">
-          <span class="lxb-pill is-accent">Demo · 榜单为示例数据</span>
-          <span class="lxb-pill">Leaderboard v0.1 · 评分标准 v2.0</span>
+          <span class="lxb-pill is-accent">Demo · 结果待验收</span>
+          <span class="lxb-pill">Leaderboard v0.2 · 取自论文稿 2026-12-08</span>
         </div>
-        <h1>灵犀三组件 Benchmark</h1>
-        <p>面向真实办公任务的评测基准：给定用户请求与附件，评价 Agent 交付的 <b>文字</b>、<b>表格</b>、<b>演示</b> 产物是否可用、内容是否正确、呈现是否专业。</p>
-        <ul class="lxb-stats">
-          <li><b>297</b>文字任务</li>
-          <li><b>308</b>表格任务</li>
-          <li><b>—</b>演示任务（待补）</li>
-        </ul>
+        <h1 class="lxb-hero"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 28 28" focusable="false"><rect width="28" height="28" rx="7" fill="currentColor"/><g class="b"><rect x="7" y="6" width="4" height="16"/><path d="M13 6h2.5a3.5 3.5 0 0 1 0 7H13z"/><path d="M13 15h4.5a3.5 3.5 0 0 1 0 7H13z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span></h1>
+        <p class="lxb-by"><span class="lxb-by-logo is-wps"><img class="on-light" src="assets/brand/wps-office.svg" alt="WPS Office" width="137" height="28"><img class="on-dark" src="assets/brand/wps-office-dark.svg" alt="WPS Office" width="137" height="28"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu.svg" alt="智谱" width="95" height="27"><img class="on-dark" src="assets/brand/zhipu-white.svg" alt="智谱" width="95" height="27"></span></p>
+        <p class="lxb-lead">面向真实办公任务的评测基准：给定用户请求与附件，评价 Agent 交付的 <b>文字</b>、<b>表格</b>、<b>演示</b> 产物是否可用、内容是否正确、呈现是否专业。</p>
+        <dl class="lxb-stats">
+          <div><dt><b>文字测评集</b><span class="cap" data-round="writer"></span><span class="cap">24 个行业 · 25 类文体</span></dt><dd>297<small>题</small></dd></div>
+          <div><dt><b>表格测评集</b><span class="cap" data-round="sheet"></span><span class="cap">10 个行业与场景 · 12 类任务</span></dt><dd>308<small>题</small></dd></div>
+          <div><dt><b>演示测评集</b><span class="cap" data-round="slides"></span><span class="cap">全集题数待补</span></dt><dd class="is-pending">—</dd></div>
+        </dl>
       </div>
       <div class="lxb-lb">
         <div class="lxb-toolbar">
           <div class="lxb-seg" role="group" aria-label="指标视图">
-            <button type="button" data-view="q" aria-pressed="true">质量分 Q</button>
-            <button type="button" data-view="c" aria-pressed="false">内容 C</button>
-            <button type="button" data-view="v" aria-pressed="false">视觉 V</button>
-            <button type="button" data-view="g" aria-pressed="false">基线通过率</button>
-          </div>
-          <div class="lxb-seg" role="group" aria-label="参评对象类型">
-            <button type="button" data-kind="all" aria-pressed="true">全部</button>
-            <button type="button" data-kind="model" aria-pressed="false">模型</button>
-            <button type="button" data-kind="product" aria-pressed="false">产品</button>
+            <button type="button" data-view="all" aria-pressed="true">三组件</button>
+            <button type="button" data-view="writer" aria-pressed="false">文字细分</button>
+            <button type="button" data-view="gate" aria-pressed="false">基线通过率</button>
           </div>
           <label class="lxb-search">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="lxb-q" placeholder="搜索参评对象…" aria-label="搜索参评对象">
+            <input type="search" id="lxb-q" placeholder="搜索模型或模式…" aria-label="搜索模型或模式">
           </label>
         </div>
+        <p class="lxb-hint" id="lxb-hint" hidden>通过 Gate 交付基线的任务占比，取自评测结果包；文字暂无。</p>
         <div class="lxb-card">
           <table class="lxb-table">
             <thead><tr id="lxb-head"></tr></thead>
             <tbody id="lxb-body"></tbody>
           </table>
         </div>
+        <p class="lxb-notes-title">口径说明</p>
         <ul class="lxb-notes" id="lxb-notes"></ul>
       </div>
     </section>
@@ -327,38 +560,42 @@ body{
       <section class="lxb-sec" aria-labelledby="lxb-h-take">
         <div class="lxb-idx">01</div>
         <h2 id="lxb-h-take">核心结论</h2>
-        <ul class="lxb-takeaways" id="lxb-takeaways" aria-live="polite"></ul>
+        <ul class="lxb-takeaways" id="lxb-takeaways"></ul>
       </section>
 
-      <section class="lxb-sec" aria-labelledby="lxb-h-eval">
+      <section class="lxb-sec" id="lxb-eval" aria-labelledby="lxb-h-eval">
         <div class="lxb-idx">02</div>
         <h2 id="lxb-h-eval">评测逻辑</h2>
-        <ol class="lxb-pipe">
-          <li><span class="st">任务输入<small>query + 附件</small></span></li>
-          <li><span class="st">Agent 执行</span></li>
-          <li><span class="st">最终交付物<small>DOCX / XLSX / PPTX</small></span></li>
-          <li><span class="st is-gate">Gate 交付基线</span></li>
-          <li><span class="st is-cv">C / V 质量评价</span></li>
-          <li><span class="st is-q">质量分 Q</span></li>
+        <h3 class="lxb-sub">流程</h3>
+        <ol class="lxb-steps">
+          <li><span class="n" aria-hidden="true">1</span><b>任务输入</b><small>query + 附件</small></li>
+          <li><span class="n" aria-hidden="true">2</span><b>Agent 执行</b><small>使用材料与工具</small></li>
+          <li><span class="n" aria-hidden="true">3</span><b>最终交付物</b><small>DOCX / XLSX / PPTX</small></li>
+          <li class="is-gate"><span class="n" aria-hidden="true">4</span><b>Gate 交付基线</b><small>决定能否正式评分</small></li>
+          <li class="is-cv"><span class="n" aria-hidden="true">5</span><b>C / V 质量评价</b><small>内容层 · 视觉层</small></li>
+          <li class="is-q"><span class="n" aria-hidden="true">6</span><b>质量分 Q</b><small>C、V 加权合成</small></li>
         </ol>
         <ul class="lxb-aside">
           <li class="sys">系统层：耗时与成本独立记录和展示，不参与质量计分</li>
-          <li class="fail">未过 Gate：报告基线失败，不发布正式质量分</li>
+          <li class="fail">未过 Gate：文字报告基线失败、不合成质量总分；表格该题总分为 0；演示见口径说明</li>
         </ul>
-        <div class="lxb-tabs">
-          <div class="lxb-seg" role="group" aria-label="组件">
-            <button type="button" data-comp="writer" aria-pressed="true">文字</button>
-            <button type="button" data-comp="sheet" aria-pressed="false">表格</button>
-            <button type="button" data-comp="slides" aria-pressed="false">演示</button>
+        <h3 class="lxb-sub">三组件评分结构</h3>
+        <div class="lxb-panel">
+          <div class="lxb-tabs">
+            <div class="lxb-seg" role="group" aria-label="组件">
+              <button type="button" data-comp="writer" aria-pressed="true">文字</button>
+              <button type="button" data-comp="sheet" aria-pressed="false">表格</button>
+              <button type="button" data-comp="slides" aria-pressed="false">演示</button>
+            </div>
+            <div class="lxb-ghost" role="group" aria-label="任务模式" id="lxb-modes"></div>
           </div>
-          <div class="lxb-seg" role="group" aria-label="任务模式" id="lxb-modes"></div>
+          <div class="lxb-rubric" id="lxb-rubric"></div>
         </div>
-        <div class="lxb-rubric" id="lxb-rubric" aria-live="polite"></div>
       </section>
     </article>
   </div>
 
-  <section class="lxb-band" aria-labelledby="lxb-h-ex">
+  <section class="lxb-band" id="lxb-example" aria-labelledby="lxb-h-ex">
     <div class="lxb-idx">03</div>
     <h2 id="lxb-h-ex">一个产物的评分过程</h2>
     <div class="lxb-ex">
@@ -390,14 +627,29 @@ body{
             <li><i class="d" aria-hidden="true"></i>独立损害 DC −8.00</li>
           </ul>
         </div>
-        <p class="calc">Q0 = 0.50 × 70.53 + 0.50 × 63.13 = 66.83</p>
-        <p class="calc">Q = max(0, min(66.83 − 8 − 0, 74)) = <b>58.83</b></p>
+        <div class="lxb-calcs">
+          <p class="calc">Q0 = 0.50 × 70.53 + 0.50 × 63.13 = 66.83</p>
+          <p class="calc">Q = max(0, min(66.83 − 8 − 0, 74)) = <b>58.83</b></p>
+        </div>
         <p class="why">E-C3-3 非目标内容完整 Fail：原件的课堂反思页被删漏，记一条重要损害事件，扣 8 分并触发总分上限 74。</p>
       </div>
     </div>
+    <div class="lxb-figs">
+      <figure class="lxb-fig">
+        <a href="assets/case74-pages.jpg" target="_blank" rel="noopener"><img src="assets/case74-pages.jpg" width="1480" height="1040" loading="lazy" alt="case74 产物页面节选。左：第 13 页，参考答案紧随练习并带统一标记。右：第 19、20 页交界，课堂流程表的首行被拆到下一页。"></a>
+        <figcaption><b>修改达成的页面证据。</b>左：答案紧随对应练习、标记统一，REQ-F1 达成系数 1.0。右：流程表跨页被拆开、续页没有表头，REQ-F3 只有 0.3。</figcaption>
+      </figure>
+      <figure class="lxb-fig">
+        <a href="assets/case74-damage.jpg" target="_blank" rel="noopener"><img src="assets/case74-damage.jpg" width="1480" height="1110" loading="lazy" alt="case74 独立内容损害的页面证据。左：原件第 20 页的课堂反思页。右：产物末页保留了附录 A 和 B，没有保留反思页。"></a>
+        <figcaption><b>独立损害的页面证据。</b>左：原件第 20 页的课堂反思页。右：产物末页保留了附录 A、B，反思页被删漏，计 DC = 8 分并触发总分上限 74。</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <footer class="lxb-foot">灵犀三组件 Benchmark · Demo · 榜单分数为示例数据</footer>
+  <footer class="lxb-foot">
+    <div class="lxb-foot-id"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><rect width="20" height="20" rx="5" fill="currentColor"/><g class="b"><rect x="5" y="4" width="3" height="12"/><path d="M9 4h2a2.5 2.5 0 0 1 0 5H9z"/><path d="M9 11h3.5a2.5 2.5 0 0 1 0 5H9z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span><span>Demo · Leaderboard v0.2 · 取自论文稿 2026-12-08</span></div>
+    <p class="lxb-by"><span class="lxb-by-logo is-wps"><img class="on-light" src="assets/brand/wps-office.svg" alt="WPS Office" width="137" height="28"><img class="on-dark" src="assets/brand/wps-office-dark.svg" alt="WPS Office" width="137" height="28"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu.svg" alt="智谱" width="95" height="27"><img class="on-dark" src="assets/brand/zhipu-white.svg" alt="智谱" width="95" height="27"></span></p>
+  </footer>
 </div>
 
 <script>
@@ -405,29 +657,78 @@ body{
   var root = document.getElementById("lxb-app");
   if (!root) return;
   function byId(id) { return document.getElementById(id); }
+  // participant names, configs and icon URLs come from data, so escape them before they go into innerHTML
+  function esc(v) {
+    return String(v).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; });
+  }
 
   // ---------------------------------------------------------------------
-  // Data. ROWS is SAMPLE data — replace it with real results when available.
-  // TRACKS and RUBRIC follow 《灵犀三组件 Benchmark 论文框架 v1.0》.
+  // Data. Scores and conclusions are taken from section 5.1 of the paper draft (表 5.1, 图 5.3).
+  //   TRACKS  the three components and the number of tasks each was scored on this round.
+  //   WTYPES  the three 文字 task types; their task counts add up to the 文字 total.
+  //   ROSTER  the 14 model and mode configurations of 表 5.1.
+  //             s    任务均分 per component: the mean over the component's tasks, every task weighted
+  //                  equally. A component without a score shows 「—」.
+  //             w    文字 by task type, in WTYPES order (图 5.3)
+  //             fn   footnote marks carried by a score, as in 表 5.1
+  //             g    [tasks that passed the Gate baseline, tasks] for 表格 / 演示, as reported by the
+  //                  evaluation result pack of the same name; left out where there is none
+  //           `mode: true` marks a 灵犀 mode rather than a single model.
+  //           `icon` is the vendor / product mark; `fit` says how it sits in its tile: default = glyph
+  //           on a white tile, "full" = fills a white tile, "bleed" = the artwork is its own tile.
+  //   RUBRIC follows 《论文框架 v1.0》.
   // ---------------------------------------------------------------------
 
-  // one-level weights used to turn C / V into Q for each component
   var TRACKS = [
-    { key: "writer", label: "文字", wc: 0.6, wv: 0.4 },
-    { key: "sheet", label: "表格", wc: 27 / 46, wv: 19 / 46 },
-    { key: "slides", label: "演示", wc: 0.5, wv: 0.5 }
+    { key: "writer", label: "文字", n: 50 },
+    { key: "sheet", label: "表格", n: 50 },
+    { key: "slides", label: "演示", n: 52 }
   ];
-  // sample rows — each triple is [内容 C, 视觉 V, 基线通过率 %]
-  var ROWS = [
-    { name: "模型 A", kind: "model", meta: "Agent 环境 α", s: { writer: [80.1, 75.9, 97], sheet: [76.0, 71.6, 91], slides: [79.5, 74.1, 94] } },
-    { name: "产品 甲", kind: "product", meta: "专业模式", s: { writer: [76.4, 78.2, 98], sheet: [78.8, 74.2, 93], slides: [72.0, 75.0, 95] } },
-    { name: "模型 B", kind: "model", meta: "Agent 环境 α", s: { writer: [78.9, 70.7, 96], sheet: [75.1, 69.5, 90], slides: [77.4, 79.0, 92] } },
-    { name: "模型 C", kind: "model", meta: "Agent 环境 β", s: { writer: [75.0, 73.3, 95], sheet: [72.3, 65.3, 88], slides: [74.6, 69.2, 90] } },
-    { name: "产品 乙", kind: "product", meta: "标准模式", s: { writer: [71.5, 74.8, 97], sheet: [71.9, 67.5, 89], slides: [70.8, 78.0, 96] } },
-    { name: "模型 D", kind: "model", meta: "Agent 环境 α", s: { writer: [73.6, 67.6, 93], sheet: [77.2, 68.2, 92], slides: [71.3, 66.1, 88] } },
-    { name: "模型 E", kind: "model", meta: "Agent 环境 β", s: { writer: [70.2, 68.5, 94], sheet: [69.0, 62.5, 86], slides: [72.9, 67.5, 89] } },
-    { name: "产品 丙", kind: "product", meta: "标准模式", s: { writer: [65.8, 68.6, 92], sheet: [66.1, 62.7, 85], slides: [66.4, 71.6, 91] } }
+  // `short` is the column label on narrow screens
+  var WTYPES = [
+    { label: "普通生成", short: "生成", n: 24 },
+    { label: "参照重建", short: "重建", n: 14 },
+    { label: "局部编辑", short: "编辑", n: 12 }
   ];
+  // where every configuration was run
+  var ENV = "灵犀客户端";
+  var DATA_DATE = "2026-12-08";
+  // meanings as worded in the footnotes of 表 5.1
+  var MARKS = { "†": "表格均分采用旧评分口径，与其余模型不可直接比较", "‡": "演示均分含部分未通过交付基线的任务；复判流程未标明" };
+  // the same two marks, short enough to sit on one line inside an expanded row
+  var MARKS_SHORT = { "†": "旧评分口径", "‡": "含未过基线任务" };
+
+  var ROSTER = [
+    { name: "Qwen4 Max", vendor: "阿里巴巴", icon: "assets/icons/qwen.svg", s: { writer: 90.10, sheet: 58.88, slides: 85.70 }, w: [90.02, 90.27, 90.06], g: { sheet: [35, 50], slides: [38, 52] } },
+    { name: "Kimi K3.1 Pro", vendor: "月之暗面", icon: "assets/icons/kimi.svg", s: { writer: 90.71, sheet: 51.32, slides: 84.50 }, w: [92.07, 92.57, 85.82], fn: { slides: "‡" }, g: { sheet: [31, 50], slides: [34, 52] } },
+    { name: "MiMo-V2.6 Pro", vendor: "小米", icon: "assets/icons/mimo.svg", fit: "bleed", s: { writer: 86.24, sheet: 52.86, slides: 83.39 }, w: [86.99, 86.13, 84.86], g: { sheet: [34, 50], slides: [34, 52] } },
+    { name: "DeepSeek V4.1 Flash", vendor: "DeepSeek", icon: "assets/icons/deepseek.svg", s: { writer: 84.17, sheet: 54.77, slides: 83.44 }, w: [87.35, 81.25, 81.21], g: { sheet: [32, 50], slides: [35, 52] } },
+    { name: "HY4", vendor: "腾讯", icon: "assets/icons/hunyuan.svg", s: { writer: 87.85, sheet: 47.56, slides: 85.69 }, w: [90.15, 86.65, 84.65], g: { sheet: [28, 50], slides: [38, 52] } },
+    { name: "HY4 Flash", vendor: "腾讯", icon: "assets/icons/hunyuan.svg", s: { writer: 86.14, sheet: 45.65, slides: 83.79 }, w: [88.00, 87.25, 81.13], g: { sheet: [30, 50], slides: [33, 52] } },
+    { name: "GLM-5.3 Flash", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 84.43, sheet: 47.87, slides: 83.11 }, w: [87.63, 84.06, 78.46], g: { slides: [35, 52] } },
+    { name: "GLM-5.4", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 86.75, sheet: 46.78, slides: 81.05 }, w: [86.73, 88.53, 84.72], g: { sheet: [31, 50], slides: [32, 52] } },
+    { name: "Qwen3.8 Flash", vendor: "阿里巴巴", icon: "assets/icons/qwen.svg", s: { writer: 85.89, sheet: 47.18, slides: 80.45 }, w: [86.96, 85.00, 84.78], g: { sheet: [32, 50], slides: [35, 52] } },
+    { name: "灵犀 MAX 模式", mode: true, vendor: "金山办公", icon: "assets/icons/lingxi.png", fit: "full", s: { writer: 86.87, sheet: 44.25, slides: 82.22 }, w: [87.86, 90.39, 80.79], fn: { sheet: "†", slides: "‡" }, g: { slides: [33, 52] } },
+    { name: "灵犀 PRO 模式", mode: true, vendor: "金山办公", icon: "assets/icons/lingxi.png", fit: "full", s: { writer: 83.96, sheet: 42.36, slides: 79.27 }, w: [86.88, 81.47, 81.04], g: { sheet: [30, 50], slides: [31, 52] } },
+    { name: "DeepSeek V4 Pro", vendor: "DeepSeek", icon: "assets/icons/deepseek.svg", s: { writer: 83.82, sheet: 44.57, slides: 76.00 }, w: [85.53, 82.17, 82.33], g: { sheet: [33, 50], slides: [30, 52] } },
+    { name: "Doubao-Seed-2.1 Pro", vendor: "字节跳动", icon: "assets/icons/doubao.svg", s: { writer: 73.19, sheet: 35.80, slides: 69.76 }, w: [79.06, 66.58, 69.16], g: { sheet: [28, 50], slides: [30, 52] } },
+    { name: "GLM-5.3", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 85.64 }, w: [87.91, 83.88, 83.15] }
+  ];
+  // conclusions from section 5.1 of the paper draft (plain strings, <b> allowed)
+  var CONCLUSIONS = [
+    "<b>Qwen4 Max</b> 在三个组件中均处于领先位置，是跨组件表现较全面的模型：文字 90.10，仅次于 <b>Kimi K3.1 Pro</b> 的 90.71；表格 58.88；演示 85.70，与 HY4 的 85.69 接近。综合 78.23。",
+    "文字三类任务中，<b>参照重建</b>最能拉开差距：最高与最低相差约 26 分，普通生成约 13 分，局部编辑约 21 分。",
+    "局部编辑既要改对，也要保住原有内容和版式：形式损害占全部损害扣分的 73.7%；平均每题的损害扣分，Qwen4 Max 为 1.00，Doubao-Seed-2.1 Pro 为 8.08。",
+    "质量与成本：文字里 <b>HY4 Flash</b> 单题约 0.23 元得到 86.14 分，成本最低；Kimi K3.1 Pro 比 Qwen4 Max 每题多花约 4.37 元，高 0.61 分。",
+    "以上摘自论文稿第 5.1 节；表格、演示的细分结论待论文更新后补充。"
+  ];
+  ROSTER.forEach(function (r, i) {
+    r.id = i;
+    r.hue = i % 8;
+    r.mark = r.name.charAt(0);
+    if (!r.g) r.g = {};
+    if (!r.fn) r.fn = {};
+  });
   // scoring structure — rows are [二级维度, 层内权重 or null, 检查点数 / 级别 / 类型]
   var RUBRIC = {
     writer: [
@@ -442,13 +743,13 @@ body{
       { label: "局部编辑", gate: ["G1 文件有效", "G2 核心任务成立"], cw: "wC 按 7 种 profile", vw: "wV 按 7 种 profile", unit: "%",
         c: [["E-C1 内容修改达成", 60, "2 项"], ["E-C2 修改后内容质量", 40, "5 项"], ["E-C3 既有内容保真", null, "诊断"], ["DC 内容独立损害", null, "扣分"]],
         v: [["E-V1 格式修改达成", 70, "2 项"], ["E-V2 修改后视觉可用性", 30, "6 项"], ["E-V3 既有形式保真", null, "诊断"], ["DV 视觉独立损害", null, "扣分"]],
-        formula: "Q = max(0, min(wC×C − DC + wV×V − DV, K))" }
+        formula: "Q = max(0, min(wC×C − DC + wV×V − DV, K))；E-V2 按 profile 为正向得分或视觉诊断" }
     ],
     sheet: [
       { label: "全部任务", gate: ["G1 文件可用性", "G2 核心结果正确性", "G3 原始数据保护", "G4 安全合规"], cw: "权重合计 27 / 46", vw: "权重合计 19 / 46", unit: "",
         c: [["C1 计算结果正确性", 5, "P0"], ["C2 原数据保护", 5, "P0"], ["C3 公式优先原则", 5, "P0"], ["C4 过程整洁", 3, "P1"], ["C5 意图透传", 3, "P1"], ["C6 公式使用规范", 3, "P1"], ["C7 计算鲁棒性", 1, "P2"], ["C8 动态引入", 1, "P2"], ["C9 表格原生可操作对象", 1, "P2"]],
         v: [["V1 呈现位置合理", 5, "P0"], ["V2 图表可视化能力", 5, "P0"], ["V3 样式美观", 3, "P1"], ["V4 表格可读性", 3, "P1"], ["V5 数据格式匹配", 3, "P1"]],
-        formula: "质量分 = C × 27/46 + V × 19/46；通过 = Gate 全过且质量分 ≥ 75；bonus 单列，上限 10 分" }
+        formula: "质量分 = C × 27/46 + V × 19/46；通过 Gate 的任务另计 bonus（上限 10 分），未过 Gate 的任务总分为 0" }
     ],
     slides: [
       { label: "0→1 生成", gate: ["G1 交付物可用", "G2 核心任务完成", "G3 关键事实可信", "G4 关键内容可读"], cw: "一级权重 50%（试评）", vw: "一级权重 50%（试评）", unit: "%",
@@ -458,35 +759,68 @@ body{
     ]
   };
 
-  // demo switches:
-  //   allTracks=false -> 表格 / 演示 columns show 「待上线」 (only 文字 has results)
-  //   showAvg=false   -> hide the cross-component 综合 column
-  var state = { allTracks: true, showAvg: true };
-  var ui = { view: "q", kind: "all", sortKey: "avg", sortDir: -1, q: "", comp: "writer", mode: 0 };
+  var ui = { view: "all", sortKey: "avg", sortDir: -1, q: "", comp: "writer", mode: 0, open: null };
 
-  function qOf(r, t) { var a = r.s[t.key]; return t.wc * a[0] + t.wv * a[1]; }
-  function pending(t) { return !state.allTracks && t.key !== "writer"; }
-  function main(r, t) {
-    if (pending(t)) return null;
-    var a = r.s[t.key];
-    if (ui.view === "c") return a[0];
-    if (ui.view === "v") return a[1];
-    if (ui.view === "g") return a[2];
-    return qOf(r, t);
-  }
-  function fmtMain(v) { return ui.view === "g" ? v.toFixed(0) + "%" : v.toFixed(1); }
-  function fmtAvg(v) { return ui.view === "g" ? v.toFixed(1) + "%" : v.toFixed(1); }
-  function sub(r, t) { return ui.view === "g" ? "Q " + qOf(r, t).toFixed(1) : "基线 " + r.s[t.key][2] + "%"; }
+  function fmt(v) { return v.toFixed(2); }
+  function pct(v) { return v.toFixed(1) + "%"; }
+  function tagOf(r) { return r.mode ? "模式" : "模型"; }
+  function rateOf(g) { return g[0] / g[1] * 100; }
+  function explain(marks, dict) { return marks.split("").map(function (m) { return m + " " + (dict || MARKS)[m]; }); }
 
-  function build() {
-    return ROWS.filter(function (r) { return ui.kind === "all" || r.kind === ui.kind; }).map(function (r) {
-      var cells = {}, sum = 0, n = 0;
-      TRACKS.forEach(function (t) {
-        var v = main(r, t);
-        cells[t.key] = v;
-        if (v != null) { sum += v; n++; }
+  // The numeric columns of the current view. A view may end with a highlighted total.
+  //   all     文字 / 表格 / 演示, then 综合 = their mean
+  //   writer  the three 文字 task types, then the 文字 score itself
+  //   gate    the share of tasks that passed the Gate baseline, for the components that report it
+  function columns() {
+    var none = function () { return ""; };
+    if (ui.view === "gate") {
+      return TRACKS.filter(function (t) { return ROSTER.some(function (r) { return r.g[t.key]; }); }).map(function (t) {
+        return { key: "g_" + t.key, label: t.label, cap: "通过率 · " + t.n + " 题", show: pct, marks: none, empty: "暂无数据",
+          tip: function (r) { return r.g[t.key][0] + " / " + r.g[t.key][1] + " 题通过交付基线"; },
+          get: function (r) { return r.g[t.key] ? rateOf(r.g[t.key]) : null; } };
       });
-      return { r: r, cells: cells, avg: n ? sum / n : null, cov: n };
+    }
+    if (ui.view === "writer") {
+      return WTYPES.map(function (t, i) {
+        return { key: "w" + i, label: t.label, short: t.short, cap: t.n + " 题", show: fmt, marks: none, tip: none, empty: "暂无可用成绩",
+          get: function (r) { return r.w ? r.w[i] : null; } };
+      }).concat([{ key: "avg", label: TRACKS[0].label, cap: TRACKS[0].n + " 题均分", capShort: TRACKS[0].n + " 题", total: true, show: fmt, marks: none, tip: none, empty: "暂无可用成绩",
+        get: function (r) { return r.s.writer == null ? null : r.s.writer; } }]);
+    }
+    // 综合 carries every mark its components carry
+    var union = function (r) {
+      var all = TRACKS.map(function (t) { return r.fn[t.key] || ""; }).join("");
+      return Object.keys(MARKS).filter(function (m) { return all.indexOf(m) >= 0; }).join("");
+    };
+    return TRACKS.map(function (t) {
+      return { key: t.key, label: t.label, cap: t.n + " 题", show: fmt, empty: "暂无可用成绩",
+        marks: function (r) { return r.fn[t.key] || ""; },
+        // the baseline pass rate behind a 表格 / 演示 score, and what its marks mean
+        tip: function (r) {
+          var g = r.g[t.key], parts = g ? [t.label + "基线通过率 " + pct(rateOf(g)) + "（" + g[0] + " / " + g[1] + " 题通过基线）"] : [];
+          return parts.concat(explain(r.fn[t.key] || "")).join("；");
+        },
+        get: function (r) { return r.s[t.key] == null ? null : r.s[t.key]; } };
+    }).concat([{ key: "avg", label: "综合", cap: "三组件均分", capShort: "均分", total: true, show: fmt, empty: "三个组件都有成绩才计算综合",
+      marks: union,
+      tip: function (r) { return explain(union(r)).join("；"); },
+      // exists only for configurations with a score in every component
+      get: function (r) {
+        var sum = 0;
+        for (var i = 0; i < TRACKS.length; i++) {
+          var v = r.s[TRACKS[i].key];
+          if (v == null) return null;
+          sum += v;
+        }
+        return sum / TRACKS.length;
+      } }]);
+  }
+
+  function build(cols) {
+    return ROSTER.map(function (r) {
+      var cells = {};
+      cols.forEach(function (c) { cells[c.key] = c.get(r); });
+      return { r: r, cells: cells };
     });
   }
   function sortAttr(key) {
@@ -498,104 +832,119 @@ body{
     return '<span aria-hidden="true">' + (ui.sortDir === -1 ? " ▾" : " ▴") + "</span>";
   }
 
-  function renderHead(count) {
-    var h = '<th scope="col" class="c-model" aria-sort="' + sortAttr("name") + '"><button type="button" data-sort="name">参评对象 (' + count + ")" + arrow("name") + "</button></th>";
-    TRACKS.forEach(function (t) {
-      h += '<th scope="col" aria-sort="' + sortAttr(t.key) + '"><button type="button" data-sort="' + t.key + '">' + t.label + arrow(t.key) + (pending(t) ? ' <span class="soon">待上线</span>' : "") + "</button></th>";
+  function renderHead(count, cols) {
+    // with fewer score columns the name column takes more of the width
+    var h = '<th scope="col" class="c-model' + (cols.length < 4 ? " is-wide" : "") + '" aria-sort="' + sortAttr("name") + '"><button type="button" data-sort="name"><span class="hl">模型 / 模式 (' + count + ")" + arrow("name") + '</span><span class="hs">类型 · 厂商</span></button></th>';
+    cols.forEach(function (c) {
+      var label = c.short ? '<span class="lg">' + c.label + '</span><span class="sm">' + c.short + "</span>" : c.label;
+      var cap = c.capShort ? '<span class="lg">' + c.cap + '</span><span class="sm">' + c.capShort + "</span>" : c.cap;
+      h += '<th scope="col"' + (c.total ? ' class="c-avg"' : "") + ' aria-sort="' + sortAttr(c.key) + '"><button type="button" data-sort="' + c.key + '"><span class="hl">' + label + arrow(c.key) + '</span><span class="hs">' + cap + "</span></button></th>";
     });
-    if (state.showAvg) {
-      h += '<th scope="col" aria-sort="' + sortAttr("avg") + '"><button type="button" data-sort="avg">综合' + arrow("avg") + "</button></th>";
-    }
     byId("lxb-head").innerHTML = h;
   }
 
+  function avatar(r) {
+    if (r.icon) return '<span class="av is-' + (r.fit || "fit") + '" aria-hidden="true"><img src="' + esc(r.icon) + '" alt="" width="32" height="32" decoding="async"></span>';
+    return '<span class="av av-' + r.hue + '" aria-hidden="true">' + esc(r.mark) + "</span>";
+  }
+  function score(text, marks) {
+    return '<span class="cv">' + text + (marks ? "<sup>" + marks + "</sup>" : "") + "</span>";
+  }
+
+  // expanded row: what the configuration is, then each component's score with what is known beneath it
+  function detail(r, ncols) {
+    var info = [["类型", tagOf(r)], ["厂商", r.vendor], ["运行环境", ENV]];
+    var body = TRACKS.map(function (t) {
+      var v = r.s[t.key];
+      if (v == null) return '<tr><th scope="row">' + t.label + '</th><td class="empty">—</td><td class="c-note empty">暂无可用成绩</td></tr>';
+      var marks = r.fn[t.key] || "", g = r.g[t.key], note = [];
+      if (t.key === "writer" && r.w) {
+        note = WTYPES.map(function (w, i) { return "<span>" + w.label + " <b>" + fmt(r.w[i]) + "</b></span>"; });
+      } else if (g) {
+        note = ["<span>基线通过率 <b>" + pct(rateOf(g)) + "</b></span>", "<span>" + g[0] + " / " + g[1] + " 题通过基线</span>"];
+      }
+      explain(marks, MARKS_SHORT).forEach(function (m) { note.push('<span class="fx">' + m + "</span>"); });
+      return '<tr><th scope="row">' + t.label + "</th><td>" + score(fmt(v), marks) + '</td><td class="c-note">' + (note.length ? note.join('<i aria-hidden="true"> · </i>') : "—") + "</td></tr>";
+    }).join("");
+    return '<tr class="detail"><td colspan="' + ncols + '"><div class="dt">' +
+      '<dl class="dt-meta">' + info.map(function (p) { return "<div><dt>" + p[0] + "</dt><dd>" + esc(p[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      '<table class="dt-grid"><thead><tr><th></th><th scope="col">任务均分</th><th scope="col" class="c-note">明细</th></tr></thead><tbody>' + body + "</tbody></table></div></td></tr>";
+  }
+
   function renderBody() {
-    if (!state.showAvg && ui.sortKey === "avg") { ui.sortKey = "writer"; ui.sortDir = -1; }
-    var rows = build();
-    renderHead(rows.length);
+    var cols = columns();
+    // a sort key from another view falls back to this view's total, or to its first column
+    if (ui.sortKey !== "name" && !cols.some(function (c) { return c.key === ui.sortKey; })) {
+      ui.sortKey = (cols.filter(function (c) { return c.total; })[0] || cols[0]).key;
+      ui.sortDir = -1;
+    }
+    var rows = build(cols);
+    renderHead(rows.length, cols);
     var max = {};
-    TRACKS.forEach(function (t) {
-      max[t.key] = Math.max.apply(null, rows.map(function (x) { return x.cells[t.key] == null ? -1 : x.cells[t.key]; }));
+    cols.forEach(function (c) {
+      max[c.key] = Math.max.apply(null, rows.map(function (x) { return x.cells[c.key] == null ? -1 : x.cells[c.key]; }));
     });
-    max.avg = Math.max.apply(null, rows.map(function (x) { return x.avg == null ? -1 : x.avg; }));
 
     var q = ui.q.trim().toLowerCase();
     var list = rows.filter(function (x) {
-      return !q || (x.r.name + " " + x.r.meta).toLowerCase().indexOf(q) >= 0;
+      return !q || (x.r.name + " " + tagOf(x.r) + " " + x.r.vendor).toLowerCase().indexOf(q) >= 0;
     });
     list.sort(function (a, b) {
       if (ui.sortKey === "name") return a.r.name.localeCompare(b.r.name) * ui.sortDir;
-      var av = ui.sortKey === "avg" ? a.avg : a.cells[ui.sortKey];
-      var bv = ui.sortKey === "avg" ? b.avg : b.cells[ui.sortKey];
+      var av = a.cells[ui.sortKey], bv = b.cells[ui.sortKey];
       if (av == null && bv == null) return 0;
       if (av == null) return 1;
       if (bv == null) return -1;
       return (av - bv) * ui.sortDir;
     });
 
-    var cols = TRACKS.length + 1 + (state.showAvg ? 1 : 0);
+    var ncols = cols.length + 1;
     var html = list.map(function (x) {
       var r = x.r;
-      var tds = TRACKS.map(function (t) {
-        var v = x.cells[t.key];
-        if (v == null) return '<td class="empty">—</td>';
-        return "<td" + (v === max[t.key] ? ' class="best"' : "") + '><span class="cv">' + fmtMain(v) + '</span><span class="cs">' + sub(r, t) + "</span></td>";
+      var tds = cols.map(function (c) {
+        var v = x.cells[c.key];
+        if (v == null) return '<td class="empty" title="' + c.empty + '">—</td>';
+        var cls = ((c.total ? "avg " : "") + (v === max[c.key] ? "best" : "")).trim(), tip = c.tip(r);
+        return "<td" + (cls ? ' class="' + cls + '"' : "") + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + score(c.show(v), c.marks(r)) + "</td>";
       }).join("");
-      var avgCell = "";
-      if (state.showAvg) {
-        var partial = x.avg != null && x.cov < TRACKS.length;
-        avgCell = x.avg == null
-          ? '<td class="empty">—</td>'
-          : '<td class="avg' + (x.avg === max.avg ? " best" : "") + '"><span class="cv">' + fmtAvg(x.avg) + (partial ? "<sup>*</sup>" : "") + "</span></td>";
-      }
-      var isModel = r.kind === "model";
-      return "<tr>" +
-        '<td class="c-model"><div class="mc"><span class="org" aria-hidden="true">' + r.name.slice(-1) + '</span><div class="mt"><div class="mn">' + r.name + '</div><div class="mm"><span class="tg ' + (isModel ? "model" : "product") + '">' + (isModel ? "模型" : "产品") + '</span><span class="mv">' + r.meta + "</span></div></div></div></td>" +
-        tds + avgCell + "</tr>";
+      var open = ui.open === r.id;
+      return '<tr class="row' + (open ? " is-open" : "") + '" data-row="' + r.id + '">' +
+        '<td class="c-model"><div class="mc">' + avatar(r) + '<div class="mt"><button type="button" class="mn" data-open="' + r.id + '" aria-expanded="' + open + '">' + esc(r.name) + '</button><div class="mm"><span class="tg">' + tagOf(r) + '</span><span class="mv">' + esc(r.vendor) + '</span></div></div><span class="chev" aria-hidden="true"></span></div></td>' +
+        tds + "</tr>" + (open ? detail(r, ncols) : "");
     }).join("");
-    byId("lxb-body").innerHTML = html || '<tr><td class="c-model empty" colspan="' + cols + '">没有匹配的参评对象</td></tr>';
+    byId("lxb-body").innerHTML = html || '<tr><td class="c-model empty" colspan="' + ncols + '">没有匹配的模型或模式</td></tr>';
+    byId("lxb-hint").hidden = ui.view !== "gate";
+    syncSticky();
   }
 
   function renderNotes() {
+    var sizes = TRACKS.map(function (t) { return t.label + " " + t.n + " 题"; }).join("、");
     var lines = [
-      "文字、演示的质量分 Q 只统计通过 Gate 交付基线的任务，表格未过 Gate 的任务记 0 分；都须与基线通过率并列阅读。",
-      "文字 Q = 0.60×C + 0.40×V（局部编辑按 profile 加权并扣除独立损害）；表格 = C×27/46 + V×19/46；演示 Q = 0.5×C + 0.5×V（试评）。"
+      "任务均分是组件内每道题质量分（0–100）的等权平均：" + sizes + "。",
+      "表格未过 Gate 交付基线的任务总分为 0，通过 Gate 的任务可计入 bonus。",
+      "综合取自表 5.1，即（文字 + 表格 + 演示）÷ 3，只给三个组件都有成绩的对象；三个组件对未过基线的处理不同，跨组件比较需注意。",
+      Object.keys(MARKS).map(function (m) { return m + " " + MARKS[m]; }).join("；") + "。文字 case305 有 6 个配置暂用参考分：Qwen3.8 Flash、GLM-5.3 Flash、DeepSeek V4.1 Flash、GLM-5.4、GLM-5.3 和灵犀 MAX 模式。",
+      "基线通过率是通过 Gate 交付基线的任务占比，取自评测结果包，论文稿未列出；文字暂无。",
+      "数据取自论文稿第 5.1 节（" + DATA_DATE + " 读取），尚未验收，可能调整；模型与模式都在" + ENV + "中运行。"
     ];
-    if (state.showAvg) {
-      lines.push(state.allTracks ? "综合为三个组件的等权平均，跨组件合分依据待定。" : "综合为已出分组件的平均；* 表示尚未覆盖全部组件。");
-    }
-    lines.push("评分标准 v2.0；不同规则版本的分数不可直接比较。榜单分数为示例数据。");
     byId("lxb-notes").innerHTML = lines.map(function (l) { return "<li>" + l + "</li>"; }).join("");
   }
 
-  function topBy(t) {
-    return ROWS.slice().sort(function (a, b) { return qOf(b, t) - qOf(a, t); })[0];
-  }
   function renderTakeaways() {
-    var W = TRACKS[0], S = TRACKS[1], P = TRACKS[2];
-    var w = topBy(W), s = topBy(S), p = topBy(P);
-    var gap = ROWS.slice().sort(function (a, b) { return (b.s.writer[0] - b.s.writer[1]) - (a.s.writer[0] - a.s.writer[1]); })[0];
-    var items = [];
-    if (state.allTracks) {
-      items.push("没有一家通吃：<b>" + w.name + "</b> 以 <b>" + qOf(w, W).toFixed(1) + "</b> 领跑文字，<b>" + s.name + "</b> 以 <b>" + qOf(s, S).toFixed(1) + "</b> 领跑表格，<b>" + p.name + "</b> 以 <b>" + qOf(p, P).toFixed(1) + "</b> 领跑演示。");
-    } else {
-      items.push("文字组件已出分：<b>" + w.name + "</b> 以 <b>" + qOf(w, W).toFixed(1) + "</b> 领跑；表格与演示完成评测后上线。");
-    }
-    items.push("内容强不等于视觉强：<b>" + gap.name + "</b> 的文字内容 C 为 <b>" + gap.s.writer[0].toFixed(1) + "</b>，视觉 V 只有 <b>" + gap.s.writer[1].toFixed(1) + "</b>。");
-    var g = state.allTracks ? s : w, gt = state.allTracks ? S : W;
-    items.push("质量分要和基线通过率一起读：<b>" + g.name + "</b> 的" + gt.label + "质量分最高（<b>" + qOf(g, gt).toFixed(1) + "</b>），仍有 <b>" + (100 - g.s[gt.key][2]) + "%</b> 的任务未过 Gate。");
+    var modes = ROSTER.filter(function (r) { return r.mode; }).length;
+    var items = ["参评范围：<b>" + ROSTER.length + "</b> 个配置（" + (ROSTER.length - modes) + " 个模型和灵犀 PRO、MAX 两种模式），都在" + esc(ENV) + "中运行。"].concat(CONCLUSIONS);
     byId("lxb-takeaways").innerHTML = items.map(function (t) { return "<li><span>" + t + "</span></li>"; }).join("");
   }
 
   function block(cls, title, weight, rows, unit) {
-    var mx = Math.max.apply(null, rows.map(function (r) { return r[1] == null ? 0 : r[1]; }));
     var body = rows.map(function (r) {
       var has = r[1] != null;
-      var bar = has ? '<i style="width:' + (r[1] / mx * 100).toFixed(0) + '%"></i>' : "";
+      // a bar stands for a share of 100; 表格's weights are points out of 46, so they get no bar
+      var bar = has && unit === "%" ? '<i style="width:' + r[1] + '%"></i>' : "";
       var ctCls = r[2] === "扣分" ? "ct dmg" : "ct";
-      return '<div class="rb ' + cls + '"><span class="nm">' + r[0] + '</span><span class="bar" aria-hidden="true">' + bar + '</span><span class="w">' + (has ? r[1] + unit : "—") + '</span><span class="' + ctCls + '">' + r[2] + "</span></div>";
+      return '<div class="rb ' + cls + '"><span class="nm">' + r[0] + '</span><span class="bar' + (unit === "%" ? "" : " is-off") + '" aria-hidden="true">' + bar + '</span><span class="w">' + (has ? r[1] + unit : "—") + '</span><span class="' + ctCls + '">' + r[2] + "</span></div>";
     }).join("");
-    return '<div class="rb-block"><div class="rb-head ' + cls + '"><b>' + title + "</b><span>" + weight + "</span></div>" + body + "</div>";
+    return '<div class="rb-block"><div class="rb-head ' + cls + '"><i aria-hidden="true"></i><b>' + title + "</b><span>" + weight + "</span></div>" + body + "</div>";
   }
   function renderRubric() {
     var modes = RUBRIC[ui.comp];
@@ -607,36 +956,87 @@ body{
       return '<button type="button" data-mode="' + i + '" aria-pressed="' + (i === ui.mode ? "true" : "false") + '">' + x.label + "</button>";
     }).join("");
     byId("lxb-rubric").innerHTML =
-      '<div class="lxb-chips">' + m.gate.map(function (g) { return '<span class="chip gate">' + g + "</span>"; }).join("") + "</div>" +
+      '<div class="lxb-gates"><span class="k">Gate</span>' + m.gate.map(function (g) { return '<span class="chip gate">' + g + "</span>"; }).join("") + "</div>" +
       block("c", "C 内容层", m.cw, m.c, m.unit) +
       block("v", "V 视觉层", m.vw, m.v, m.unit) +
       '<div class="lxb-formula">' + m.formula + "</div>";
   }
 
   function syncPressed() {
-    [["data-view", ui.view], ["data-kind", ui.kind], ["data-comp", ui.comp]].forEach(function (p) {
+    [["data-view", ui.view], ["data-comp", ui.comp]].forEach(function (p) {
       root.querySelectorAll("[" + p[0] + "]").forEach(function (b) {
         b.setAttribute("aria-pressed", b.getAttribute(p[0]) === p[1] ? "true" : "false");
       });
     });
   }
 
+  // "本期评测 n 题" under each headline number
+  function renderRound() {
+    TRACKS.forEach(function (t) {
+      var el = root.querySelector('[data-round="' + t.key + '"]');
+      if (el) el.textContent = "本期评测 " + t.n + " 题";
+    });
+  }
+
+  // the table header sticks right below the toolbar, whatever height the toolbar has
+  function syncSticky() {
+    var bar = root.querySelector(".lxb-toolbar");
+    if (bar) root.style.setProperty("--lxb-sticky", bar.offsetHeight + "px");
+  }
+
+  // after a row opens, bring its detail into view: the row may sit at the bottom of the board, and the
+  // sticky toolbar and header cover the top of whatever scrolls. The scroll is instant, not animated.
+  function revealDetail() {
+    if (ui.open == null) return;
+    var det = root.querySelector("#lxb-body tr.detail");
+    if (!det) return;
+    var pane = root.querySelector(".lxb-left"), bar = root.querySelector(".lxb-toolbar"), head = byId("lxb-head");
+    var box = det.getBoundingClientRect(), inPane = window.innerWidth >= 1281, top, bottom, delta;
+    if (inPane) {
+      var pr = pane.getBoundingClientRect();
+      top = pr.top + bar.offsetHeight + head.offsetHeight;
+      bottom = pr.bottom;
+    } else {
+      top = getComputedStyle(bar).position === "sticky" ? 60 + bar.offsetHeight + head.offsetHeight : 0;
+      bottom = window.innerHeight;
+    }
+    delta = box.top < top ? box.top - top : (box.bottom > bottom ? Math.min(box.bottom - bottom, box.top - top) : 0);
+    if (!delta) return;
+    if (inPane) pane.scrollTop += delta;
+    else window.scrollBy({ top: delta, behavior: "instant" });
+  }
+
+  var rubricKey = "";
   function render() {
+    renderRound();
     renderBody();
     renderNotes();
     renderTakeaways();
-    renderRubric();
+    // the scoring panel changes only with its own tabs
+    var key = ui.comp + ":" + ui.mode;
+    if (key !== rubricKey) { rubricKey = key; renderRubric(); }
     syncPressed();
   }
 
+  function toggleRow(id) { ui.open = ui.open === id ? null : id; }
+
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button");
-    if (!b || !root.contains(b)) return;
+    if (!b || !root.contains(b)) {
+      // a click anywhere on a leaderboard row expands it; the name button covers keyboard use
+      var tr = e.target.closest("tr[data-row]");
+      if (!tr || !root.contains(tr)) return;
+      toggleRow(Number(tr.getAttribute("data-row")));
+      renderBody();
+      revealDetail();
+      return;
+    }
     var refocus = null;
-    if (b.hasAttribute("data-view")) {
+    if (b.hasAttribute("data-open")) {
+      toggleRow(Number(b.getAttribute("data-open")));
+      refocus = '[data-open="' + b.getAttribute("data-open") + '"]';
+    } else if (b.hasAttribute("data-view")) {
       ui.view = b.getAttribute("data-view");
-    } else if (b.hasAttribute("data-kind")) {
-      ui.kind = b.getAttribute("data-kind");
     } else if (b.hasAttribute("data-sort")) {
       var k = b.getAttribute("data-sort");
       if (ui.sortKey === k) ui.sortDir = -ui.sortDir;
@@ -656,12 +1056,34 @@ body{
       var again = root.querySelector(refocus);
       if (again) again.focus();
     }
+    if (b.hasAttribute("data-open")) revealDetail();
   });
 
   byId("lxb-q").addEventListener("input", function (e) {
     ui.q = e.target.value;
     renderBody();
   });
+
+  // keep the nav pill on the section that is currently at the top of the viewport
+  var navLinks = [].slice.call(root.querySelectorAll('.lxb-nav a[href^="#"]'));
+  var navTargets = navLinks.map(function (a) { return byId(a.getAttribute("href").slice(1)); });
+  function syncNav() {
+    var cur = 0;
+    navTargets.forEach(function (el, i) { if (el && el.getBoundingClientRect().top <= 96) cur = i; });
+    var doc = document.documentElement;
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 2) cur = navLinks.length - 1;
+    navLinks.forEach(function (a, i) {
+      a.classList.toggle("is-current", i === cur);
+      if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  var navQueued = false;
+  window.addEventListener("scroll", function () {
+    if (navQueued) return;
+    navQueued = true;
+    window.requestAnimationFrame(function () { navQueued = false; syncNav(); });
+  }, { passive: true });
+  window.addEventListener("resize", function () { syncNav(); syncSticky(); });
 
   byId("lxb-theme").addEventListener("click", function () {
     var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -670,6 +1092,7 @@ body{
   });
 
   render();
+  syncNav();
 })();
 </script>
 </body>
