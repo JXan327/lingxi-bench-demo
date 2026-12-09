@@ -521,7 +521,7 @@ body{
       <div class="lxb-title">
         <div class="lxb-pills">
           <span class="lxb-pill is-accent">Demo · 结果待验收</span>
-          <span class="lxb-pill">Leaderboard v0.2 · 取自论文稿 2026-12-08</span>
+          <span class="lxb-pill">Leaderboard v0.3 · 数据 2026-12-09</span>
         </div>
         <h1 class="lxb-hero"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 28 28" focusable="false"><rect width="28" height="28" rx="7" fill="currentColor"/><g class="b"><rect x="7" y="6" width="4" height="16"/><path d="M13 6h2.5a3.5 3.5 0 0 1 0 7H13z"/><path d="M13 15h4.5a3.5 3.5 0 0 1 0 7H13z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span></h1>
         <p class="lxb-by"><span class="lxb-by-logo is-wps"><img class="on-light" src="assets/brand/wps-office.svg" alt="WPS Office" width="137" height="28"><img class="on-dark" src="assets/brand/wps-office-dark.svg" alt="WPS Office" width="137" height="28"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu.svg" alt="智谱" width="95" height="27"><img class="on-dark" src="assets/brand/zhipu-white.svg" alt="智谱" width="95" height="27"></span></p>
@@ -647,7 +647,7 @@ body{
   </section>
 
   <footer class="lxb-foot">
-    <div class="lxb-foot-id"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><rect width="20" height="20" rx="5" fill="currentColor"/><g class="b"><rect x="5" y="4" width="3" height="12"/><path d="M9 4h2a2.5 2.5 0 0 1 0 5H9z"/><path d="M9 11h3.5a2.5 2.5 0 0 1 0 5H9z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span><span>Demo · Leaderboard v0.2 · 取自论文稿 2026-12-08</span></div>
+    <div class="lxb-foot-id"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><rect width="20" height="20" rx="5" fill="currentColor"/><g class="b"><rect x="5" y="4" width="3" height="12"/><path d="M9 4h2a2.5 2.5 0 0 1 0 5H9z"/><path d="M9 11h3.5a2.5 2.5 0 0 1 0 5H9z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span><span>Demo · Leaderboard v0.3 · 数据 2026-12-09</span></div>
     <p class="lxb-by"><span class="lxb-by-logo is-wps"><img class="on-light" src="assets/brand/wps-office.svg" alt="WPS Office" width="137" height="28"><img class="on-dark" src="assets/brand/wps-office-dark.svg" alt="WPS Office" width="137" height="28"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu.svg" alt="智谱" width="95" height="27"><img class="on-dark" src="assets/brand/zhipu-white.svg" alt="智谱" width="95" height="27"></span></p>
   </footer>
 </div>
@@ -663,16 +663,20 @@ body{
   }
 
   // ---------------------------------------------------------------------
-  // Data. Scores and conclusions are taken from section 5.1 of the paper draft (表 5.1, 图 5.3).
+  // Data.
   //   TRACKS  the three components and the number of tasks each was scored on this round.
   //   WTYPES  the three 文字 task types; their task counts add up to the 文字 total.
   //   ROSTER  the 14 model and mode configurations of 表 5.1.
   //             s    任务均分 per component: the mean over the component's tasks, every task weighted
-  //                  equally. A component without a score shows 「—」.
+  //                  equally. 文字 and 表格 are the paper's; 演示 is computed here from the result packs
+  //                  under the 口径 agreed on 2026-12-08 (未过线不计分: a task that did not pass the Gate
+  //                  baseline counts as 0), which is how the paper's 表格 column is calculated too.
   //             w    文字 by task type, in WTYPES order (图 5.3)
   //             fn   footnote marks carried by a score, as in 表 5.1
   //             g    [tasks that passed the Gate baseline, tasks] for 表格 / 演示, as reported by the
   //                  evaluation result pack of the same name; left out where there is none
+  //             q    演示: the mean over the tasks that passed the Gate baseline
+  //             paper 演示: the value in 表 5.1, which also counts tasks that failed the baseline
   //           `mode: true` marks a 灵犀 mode rather than a single model.
   //           `icon` is the vendor / product mark; `fit` says how it sits in its tile: default = glyph
   //           on a white tile, "full" = fills a white tile, "bleed" = the artwork is its own tile.
@@ -694,33 +698,35 @@ body{
   var ENV = "灵犀客户端";
   var DATA_DATE = "2026-12-08";
   // meanings as worded in the footnotes of 表 5.1
-  var MARKS = { "†": "表格均分采用旧评分口径，与其余模型不可直接比较", "‡": "演示均分含部分未通过交付基线的任务；复判流程未标明" };
-  // the same two marks, short enough to sit on one line inside an expanded row
-  var MARKS_SHORT = { "†": "旧评分口径", "‡": "含未过基线任务" };
+  var MARKS = { "†": "表格均分采用旧评分口径，与其余模型不可直接比较" };
+  // the same mark, short enough to sit on one line inside an expanded row
+  var MARKS_SHORT = { "†": "旧评分口径" };
 
   var ROSTER = [
-    { name: "Qwen4 Max", vendor: "阿里巴巴", icon: "assets/icons/qwen.svg", s: { writer: 90.10, sheet: 58.88, slides: 85.70 }, w: [90.02, 90.27, 90.06], g: { sheet: [35, 50], slides: [38, 52] } },
-    { name: "Kimi K3.1 Pro", vendor: "月之暗面", icon: "assets/icons/kimi.svg", s: { writer: 90.71, sheet: 51.32, slides: 84.50 }, w: [92.07, 92.57, 85.82], fn: { slides: "‡" }, g: { sheet: [31, 50], slides: [34, 52] } },
-    { name: "MiMo-V2.6 Pro", vendor: "小米", icon: "assets/icons/mimo.svg", fit: "bleed", s: { writer: 86.24, sheet: 52.86, slides: 83.39 }, w: [86.99, 86.13, 84.86], g: { sheet: [34, 50], slides: [34, 52] } },
-    { name: "DeepSeek V4.1 Flash", vendor: "DeepSeek", icon: "assets/icons/deepseek.svg", s: { writer: 84.17, sheet: 54.77, slides: 83.44 }, w: [87.35, 81.25, 81.21], g: { sheet: [32, 50], slides: [35, 52] } },
-    { name: "HY4", vendor: "腾讯", icon: "assets/icons/hunyuan.svg", s: { writer: 87.85, sheet: 47.56, slides: 85.69 }, w: [90.15, 86.65, 84.65], g: { sheet: [28, 50], slides: [38, 52] } },
-    { name: "HY4 Flash", vendor: "腾讯", icon: "assets/icons/hunyuan.svg", s: { writer: 86.14, sheet: 45.65, slides: 83.79 }, w: [88.00, 87.25, 81.13], g: { sheet: [30, 50], slides: [33, 52] } },
-    { name: "GLM-5.3 Flash", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 84.43, sheet: 47.87, slides: 83.11 }, w: [87.63, 84.06, 78.46], g: { slides: [35, 52] } },
-    { name: "GLM-5.4", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 86.75, sheet: 46.78, slides: 81.05 }, w: [86.73, 88.53, 84.72], g: { sheet: [31, 50], slides: [32, 52] } },
-    { name: "Qwen3.8 Flash", vendor: "阿里巴巴", icon: "assets/icons/qwen.svg", s: { writer: 85.89, sheet: 47.18, slides: 80.45 }, w: [86.96, 85.00, 84.78], g: { sheet: [32, 50], slides: [35, 52] } },
-    { name: "灵犀 MAX 模式", mode: true, vendor: "金山办公", icon: "assets/icons/lingxi.png", fit: "full", s: { writer: 86.87, sheet: 44.25, slides: 82.22 }, w: [87.86, 90.39, 80.79], fn: { sheet: "†", slides: "‡" }, g: { slides: [33, 52] } },
-    { name: "灵犀 PRO 模式", mode: true, vendor: "金山办公", icon: "assets/icons/lingxi.png", fit: "full", s: { writer: 83.96, sheet: 42.36, slides: 79.27 }, w: [86.88, 81.47, 81.04], g: { sheet: [30, 50], slides: [31, 52] } },
-    { name: "DeepSeek V4 Pro", vendor: "DeepSeek", icon: "assets/icons/deepseek.svg", s: { writer: 83.82, sheet: 44.57, slides: 76.00 }, w: [85.53, 82.17, 82.33], g: { sheet: [33, 50], slides: [30, 52] } },
-    { name: "Doubao-Seed-2.1 Pro", vendor: "字节跳动", icon: "assets/icons/doubao.svg", s: { writer: 73.19, sheet: 35.80, slides: 69.76 }, w: [79.06, 66.58, 69.16], g: { sheet: [28, 50], slides: [30, 52] } },
+    { name: "Qwen4 Max", vendor: "阿里巴巴", icon: "assets/icons/qwen.svg", s: { writer: 90.10, sheet: 58.88, slides: 64.3185 }, w: [90.02, 90.27, 90.06], g: { sheet: [35, 50], slides: [38, 52] }, q: { slides: 88.0147 }, paper: { slides: 85.70 } },
+    { name: "Kimi K3.1 Pro", vendor: "月之暗面", icon: "assets/icons/kimi.svg", s: { writer: 90.71, sheet: 51.32, slides: 60.0708 }, w: [92.07, 92.57, 85.82], g: { sheet: [31, 50], slides: [34, 52] }, q: { slides: 91.8729 }, paper: { slides: 84.50 } },
+    { name: "MiMo-V2.6 Pro", vendor: "小米", icon: "assets/icons/mimo.svg", fit: "bleed", s: { writer: 86.24, sheet: 52.86, slides: 56.4248 }, w: [86.99, 86.13, 84.86], g: { sheet: [34, 50], slides: [34, 52] }, q: { slides: 86.2968 }, paper: { slides: 83.39 } },
+    { name: "DeepSeek V4.1 Flash", vendor: "DeepSeek", icon: "assets/icons/deepseek.svg", s: { writer: 84.17, sheet: 54.77, slides: 56.9471 }, w: [87.35, 81.25, 81.21], g: { sheet: [32, 50], slides: [35, 52] }, q: { slides: 84.6071 }, paper: { slides: 83.44 } },
+    { name: "HY4", vendor: "腾讯", icon: "assets/icons/hunyuan.svg", s: { writer: 87.85, sheet: 47.56, slides: 65.1281 }, w: [90.15, 86.65, 84.65], g: { sheet: [28, 50], slides: [38, 52] }, q: { slides: 89.1226 }, paper: { slides: 85.69 } },
+    { name: "HY4 Flash", vendor: "腾讯", icon: "assets/icons/hunyuan.svg", s: { writer: 86.14, sheet: 45.65, slides: 54.9888 }, w: [88.00, 87.25, 81.13], g: { sheet: [30, 50], slides: [33, 52] }, q: { slides: 86.6491 }, paper: { slides: 83.79 } },
+    { name: "GLM-5.3 Flash", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 84.43, sheet: 47.87, slides: 58.1110 }, w: [87.63, 84.06, 78.46], g: { slides: [35, 52] }, q: { slides: 86.3363 }, paper: { slides: 83.11 } },
+    { name: "GLM-5.4", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 86.75, sheet: 46.78, slides: 51.5679 }, w: [86.73, 88.53, 84.72], g: { sheet: [31, 50], slides: [32, 52] }, q: { slides: 83.7978 }, paper: { slides: 81.05 } },
+    { name: "Qwen3.8 Flash", vendor: "阿里巴巴", icon: "assets/icons/qwen.svg", s: { writer: 85.89, sheet: 47.18, slides: 56.7802 }, w: [86.96, 85.00, 84.78], g: { sheet: [32, 50], slides: [35, 52] }, q: { slides: 84.3591 }, paper: { slides: 80.45 } },
+    { name: "灵犀 MAX 模式", mode: true, vendor: "金山办公", icon: "assets/icons/lingxi.png", fit: "full", s: { writer: 86.87, sheet: 44.25, slides: 53.5108 }, w: [87.86, 90.39, 80.79], fn: { sheet: "†" }, g: { slides: [33, 52] }, q: { slides: 84.32 }, paper: { slides: 82.22 } },
+    { name: "灵犀 PRO 模式", mode: true, vendor: "金山办公", icon: "assets/icons/lingxi.png", fit: "full", s: { writer: 83.96, sheet: 42.36, slides: 49.4029 }, w: [86.88, 81.47, 81.04], g: { sheet: [30, 50], slides: [31, 52] }, q: { slides: 82.8694 }, paper: { slides: 79.27 } },
+    { name: "DeepSeek V4 Pro", vendor: "DeepSeek", icon: "assets/icons/deepseek.svg", s: { writer: 83.82, sheet: 44.57, slides: 45.3937 }, w: [85.53, 82.17, 82.33], g: { sheet: [33, 50], slides: [30, 52] }, q: { slides: 78.6823 }, paper: { slides: 76.00 } },
+    { name: "Doubao-Seed-2.1 Pro", vendor: "字节跳动", icon: "assets/icons/doubao.svg", s: { writer: 73.19, sheet: 35.80, slides: 42.2352 }, w: [79.06, 66.58, 69.16], g: { sheet: [28, 50], slides: [30, 52] }, q: { slides: 73.2077 }, paper: { slides: 69.76 } },
     { name: "GLM-5.3", vendor: "智谱", icon: "assets/icons/zhipu.svg", fit: "bleed", s: { writer: 85.64 }, w: [87.91, 83.88, 83.15] }
   ];
+  var FIRST_CONCLUSION = "<b>Qwen4 Max</b> 综合第一（71.10）：文字 90.10，仅次于 <b>Kimi K3.1 Pro</b> 的 90.71；表格 58.88 为最高；演示 64.32，仅次于 <b>HY4</b> 的 65.13。";
   // conclusions from section 5.1 of the paper draft (plain strings, <b> allowed)
   var CONCLUSIONS = [
-    "<b>Qwen4 Max</b> 在三个组件中均处于领先位置，是跨组件表现较全面的模型：文字 90.10，仅次于 <b>Kimi K3.1 Pro</b> 的 90.71；表格 58.88；演示 85.70，与 HY4 的 85.69 接近。综合 78.23。",
+    FIRST_CONCLUSION,
     "文字三类任务中，<b>参照重建</b>最能拉开差距：最高与最低相差约 26 分，普通生成约 13 分，局部编辑约 21 分。",
     "局部编辑既要改对，也要保住原有内容和版式：形式损害占全部损害扣分的 73.7%；平均每题的损害扣分，Qwen4 Max 为 1.00，Doubao-Seed-2.1 Pro 为 8.08。",
     "质量与成本：文字里 <b>HY4 Flash</b> 单题约 0.23 元得到 86.14 分，成本最低；Kimi K3.1 Pro 比 Qwen4 Max 每题多花约 4.37 元，高 0.61 分。",
-    "以上摘自论文稿第 5.1 节；表格、演示的细分结论待论文更新后补充。"
+    "演示列按 12-08 群里定的「未过线不计分」口径由评测结果包算出：未过基线的任务记 0 分，所以低于论文表 5.1 的演示列。",
+    "文字部分的结论摘自论文稿第 5.1 节；表格、演示的细分结论待论文更新后补充。"
   ];
   ROSTER.forEach(function (r, i) {
     r.id = i;
@@ -795,9 +801,15 @@ body{
     return TRACKS.map(function (t) {
       return { key: t.key, label: t.label, cap: t.n + " 题", show: fmt, empty: "暂无可用成绩",
         marks: function (r) { return r.fn[t.key] || ""; },
-        // the baseline pass rate behind a 表格 / 演示 score, and what its marks mean
+        // what stands behind a 表格 / 演示 score, and what its marks mean
         tip: function (r) {
-          var g = r.g[t.key], parts = g ? [t.label + "基线通过率 " + pct(rateOf(g)) + "（" + g[0] + " / " + g[1] + " 题通过基线）"] : [];
+          var g = r.g[t.key], parts = [];
+          if (g && t.key === "slides") {
+            parts.push(t.label + "均分 = 基线通过率 " + pct(rateOf(g)) + "（" + g[0] + " / " + g[1] + " 题通过基线）× 过线任务均分 " + fmt(r.q.slides));
+            if (r.paper && r.paper.slides != null) parts.push("论文表 5.1 为 " + fmt(r.paper.slides));
+          } else if (g) {
+            parts.push(t.label + "基线通过率 " + pct(rateOf(g)) + "（" + g[0] + " / " + g[1] + " 题通过基线）");
+          }
           return parts.concat(explain(r.fn[t.key] || "")).join("；");
         },
         get: function (r) { return r.s[t.key] == null ? null : r.s[t.key]; } };
@@ -862,6 +874,8 @@ body{
         note = WTYPES.map(function (w, i) { return "<span>" + w.label + " <b>" + fmt(r.w[i]) + "</b></span>"; });
       } else if (g) {
         note = ["<span>基线通过率 <b>" + pct(rateOf(g)) + "</b></span>", "<span>" + g[0] + " / " + g[1] + " 题通过基线</span>"];
+        if (t.key === "slides" && r.q && r.q.slides != null) note.push("<span>过线任务均分 <b>" + fmt(r.q.slides) + "</b></span>");
+        if (t.key === "slides" && r.paper && r.paper.slides != null) note.push("<span>论文表 5.1 为 " + fmt(r.paper.slides) + "</span>");
       }
       explain(marks, MARKS_SHORT).forEach(function (m) { note.push('<span class="fx">' + m + "</span>"); });
       return '<tr><th scope="row">' + t.label + "</th><td>" + score(fmt(v), marks) + '</td><td class="c-note">' + (note.length ? note.join('<i aria-hidden="true"> · </i>') : "—") + "</td></tr>";
@@ -920,12 +934,12 @@ body{
   function renderNotes() {
     var sizes = TRACKS.map(function (t) { return t.label + " " + t.n + " 题"; }).join("、");
     var lines = [
-      "任务均分是组件内每道题质量分（0–100）的等权平均：" + sizes + "。",
-      "表格未过 Gate 交付基线的任务总分为 0，通过 Gate 的任务可计入 bonus。",
-      "综合取自表 5.1，即（文字 + 表格 + 演示）÷ 3，只给三个组件都有成绩的对象；三个组件对未过基线的处理不同，跨组件比较需注意。",
+      "任务均分是组件内每道题质量分（0–100）的等权平均：" + sizes + "。未通过 Gate 交付基线的任务记 0 分。",
+      "文字、表格两列取自论文稿表 5.1；演示列按 12-08 群里定的「未过线不计分」口径由评测结果包算出，所以低于表 5.1 的演示列（那一列含未过基线任务的得分）。",
+      "综合 =（文字 + 表格 + 演示）÷ 3，只给三个组件都有成绩的对象。",
       Object.keys(MARKS).map(function (m) { return m + " " + MARKS[m]; }).join("；") + "。文字 case305 有 6 个配置暂用参考分：Qwen3.8 Flash、GLM-5.3 Flash、DeepSeek V4.1 Flash、GLM-5.4、GLM-5.3 和灵犀 MAX 模式。",
-      "基线通过率是通过 Gate 交付基线的任务占比，取自评测结果包，论文稿未列出；文字暂无。",
-      "数据取自论文稿第 5.1 节（" + DATA_DATE + " 读取），尚未验收，可能调整；模型与模式都在" + ENV + "中运行。"
+      "基线通过率是通过 Gate 交付基线的任务占比；演示均分 = 基线通过率 × 过线任务均分。",
+      "数据取自论文稿第 5.1 节（" + DATA_DATE + " 读取）和评测结果包，尚未验收，可能调整；模型与模式都在" + ENV + "中运行。"
     ];
     byId("lxb-notes").innerHTML = lines.map(function (l) { return "<li>" + l + "</li>"; }).join("");
   }
