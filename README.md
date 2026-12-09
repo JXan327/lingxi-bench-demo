@@ -51,7 +51,7 @@
 
 ## 素材
 
-- `assets/icons/`：参评对象的图标。DeepSeek、通义、豆包、Kimi、混元取自 MIT 许可的 [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) 1.107.0；智谱、MiMo 用同一图标集的单色图形配黑底（与两家官网图标一致）；灵犀取自其官网。
+- `assets/icons/`：参评对象的图标。DeepSeek、通义、豆包、Kimi、混元取自 MIT 许可的 [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) 1.107.0；智谱用同一图标集的单色图形配黑底；MiMo 行使用 [Simple Icons](https://simpleicons.org/) 提供的小米官方橙色「mi」图形（CC0，`mimo.svg`）；灵犀取自其官网。
 - `assets/brand/`：智谱标志里的 Z 图形，浅色、深色各一份（`zhipu-mark.svg`、`zhipu-mark-white.svg`），从官方标志文件里截出，不含「智谱」二字。标题下方的另一个图标是灵犀（`assets/icons/lingxi.png`），取自其官网。
 - 以上标志的商标权归各自所有者，这里只用于标明参评对象和出品方。
 - `assets/case74-*.jpg`：评分示例的两张产物截图，来自《论文框架 v1.0》。
