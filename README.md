@@ -1,6 +1,6 @@
 # Office Benchmark 展示页（Demo）
 
-文字、表格、演示三个组件的评测排行榜与评测逻辑展示页（WPS × 智谱）。静态页面，无构建步骤，用浏览器打开 `index.html` 即可（需要和 `assets/` 放在一起）。
+文字、表格、演示三个组件的评测排行榜与评测逻辑展示页（金山灵犀 × 智谱）。静态页面，无构建步骤，用浏览器打开 `index.html` 即可（需要和 `assets/` 放在一起）。
 
 ## 页面上有什么
 
@@ -46,13 +46,13 @@
 
 ## 论文稿之外的信息
 
-- 标题下方的「WPS Office × 智谱」是金山 2026-12-08 在群里确认可以放的；「Office Benchmark」这个名称也是那天定的。
+- 标题下方的两个图标是金山灵犀和智谱，只用图形、不带文字。「Office Benchmark」这个名称是金山 2026-12-08 定的。
 - 每行的厂商名按公开信息标注，论文稿没有列出。
 
 ## 素材
 
 - `assets/icons/`：参评对象的图标。DeepSeek、通义、豆包、Kimi、混元取自 MIT 许可的 [@lobehub/icons-static-svg](https://github.com/lobehub/lobe-icons) 1.107.0；智谱、MiMo 用同一图标集的单色图形配黑底（与两家官网图标一致）；灵犀取自其官网。
-- `assets/brand/`：WPS Office 与智谱的标志，取自两家官网；`wps-office-dark.svg` 是把字标改成白色的深色背景版。
+- `assets/brand/`：智谱标志里的 Z 图形，浅色、深色各一份（`zhipu-mark.svg`、`zhipu-mark-white.svg`），从官方标志文件里截出，不含「智谱」二字。标题下方的另一个图标是灵犀（`assets/icons/lingxi.png`），取自其官网。
 - 以上标志的商标权归各自所有者，这里只用于标明参评对象和出品方。
 - `assets/case74-*.jpg`：评分示例的两张产物截图，来自《论文框架 v1.0》。
 

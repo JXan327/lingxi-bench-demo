@@ -149,8 +149,8 @@ body{
 #lxb-app .lxb-by{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:18px}
 #lxb-app .lxb-by-logo{display:block;flex:none}
 #lxb-app .lxb-by-logo img{display:block;width:auto;height:var(--h)}
-#lxb-app .lxb-by-logo.is-wps{--h:34px}
-#lxb-app .lxb-by-logo.is-zhipu{--h:23px}
+#lxb-app .lxb-by-logo.is-lingxi{--h:30px}
+#lxb-app .lxb-by-logo.is-zhipu{--h:25px}
 #lxb-app .lxb-by i{font-style:normal;font-size:16px;line-height:1;color:var(--lxb-text-3)}
 /* each logo ships in two versions; show the one that suits the theme */
 #lxb-app .lxb-by-logo img.on-dark{display:none}
@@ -373,8 +373,8 @@ body{
 #lxb-app .lxb-foot-id .lxb-logo{width:20px;height:20px}
 #lxb-app .lxb-foot-id .lxb-word{font-size:13px;color:var(--lxb-text-2)}
 #lxb-app .lxb-foot .lxb-by{margin-top:0;gap:6px 12px}
-#lxb-app .lxb-foot .lxb-by-logo.is-wps{--h:24px}
-#lxb-app .lxb-foot .lxb-by-logo.is-zhipu{--h:16px}
+#lxb-app .lxb-foot .lxb-by-logo.is-lingxi{--h:22px}
+#lxb-app .lxb-foot .lxb-by-logo.is-zhipu{--h:18px}
 #lxb-app .lxb-foot .lxb-by i{font-size:13px}
 
 @media (prefers-reduced-motion:reduce){
@@ -447,8 +447,8 @@ body{
   #lxb-app .lxb-hero{gap:12px;margin-top:16px;font-size:29px}
   #lxb-app .lxb-hero .lxb-logo{width:40px;height:40px}
   #lxb-app .lxb-by{margin-top:14px;gap:8px 12px}
-  #lxb-app .lxb-by-logo.is-wps{--h:28px}
-  #lxb-app .lxb-by-logo.is-zhipu{--h:19px}
+  #lxb-app .lxb-by-logo.is-lingxi{--h:26px}
+  #lxb-app .lxb-by-logo.is-zhipu{--h:21px}
   #lxb-app .lxb-foot{flex-direction:column;align-items:flex-start;padding:16px 18px}
   #lxb-app .lxb-lead{margin-top:14px;font-size:14px;line-height:1.65}
   #lxb-app .lxb-stats > div{padding:0 18px}
@@ -524,7 +524,7 @@ body{
           <span class="lxb-pill">Leaderboard v0.3 · 数据 2026-12-09</span>
         </div>
         <h1 class="lxb-hero"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 28 28" focusable="false"><rect width="28" height="28" rx="7" fill="currentColor"/><g class="b"><rect x="7" y="6" width="4" height="16"/><path d="M13 6h2.5a3.5 3.5 0 0 1 0 7H13z"/><path d="M13 15h4.5a3.5 3.5 0 0 1 0 7H13z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span></h1>
-        <p class="lxb-by"><span class="lxb-by-logo is-wps"><img class="on-light" src="assets/brand/wps-office.svg" alt="WPS Office" width="137" height="28"><img class="on-dark" src="assets/brand/wps-office-dark.svg" alt="WPS Office" width="137" height="28"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu.svg" alt="智谱" width="95" height="27"><img class="on-dark" src="assets/brand/zhipu-white.svg" alt="智谱" width="95" height="27"></span></p>
+        <p class="lxb-by"><span class="lxb-by-logo is-lingxi"><img src="assets/icons/lingxi.png" alt="金山灵犀" width="96" height="96"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu-mark.svg" alt="智谱" width="32" height="27"><img class="on-dark" src="assets/brand/zhipu-mark-white.svg" alt="智谱" width="32" height="27"></span></p>
         <p class="lxb-lead">面向真实办公任务的评测基准：给定用户请求与附件，评价 Agent 交付的 <b>文字</b>、<b>表格</b>、<b>演示</b> 产物是否可用、内容是否正确、呈现是否专业。</p>
         <dl class="lxb-stats">
           <div><dt><b>文字测评集</b><span class="cap" data-round="writer"></span><span class="cap">24 个行业 · 25 类文体</span></dt><dd>297<small>题</small></dd></div>
@@ -648,7 +648,7 @@ body{
 
   <footer class="lxb-foot">
     <div class="lxb-foot-id"><span class="lxb-logo" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><rect width="20" height="20" rx="5" fill="currentColor"/><g class="b"><rect x="5" y="4" width="3" height="12"/><path d="M9 4h2a2.5 2.5 0 0 1 0 5H9z"/><path d="M9 11h3.5a2.5 2.5 0 0 1 0 5H9z"/></g></svg></span><span class="lxb-word">Office <b>Benchmark</b></span><span>Demo · Leaderboard v0.3 · 数据 2026-12-09</span></div>
-    <p class="lxb-by"><span class="lxb-by-logo is-wps"><img class="on-light" src="assets/brand/wps-office.svg" alt="WPS Office" width="137" height="28"><img class="on-dark" src="assets/brand/wps-office-dark.svg" alt="WPS Office" width="137" height="28"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu.svg" alt="智谱" width="95" height="27"><img class="on-dark" src="assets/brand/zhipu-white.svg" alt="智谱" width="95" height="27"></span></p>
+    <p class="lxb-by"><span class="lxb-by-logo is-lingxi"><img src="assets/icons/lingxi.png" alt="金山灵犀" width="96" height="96"></span><i aria-hidden="true">×</i><span class="lxb-by-logo is-zhipu"><img class="on-light" src="assets/brand/zhipu-mark.svg" alt="智谱" width="32" height="27"><img class="on-dark" src="assets/brand/zhipu-mark-white.svg" alt="智谱" width="32" height="27"></span></p>
   </footer>
 </div>
 
